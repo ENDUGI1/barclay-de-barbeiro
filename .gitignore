@@ -1,0 +1,10 @@
+node_modules
+dist
+.vercel
+*.local
+.DS_Store
+
+# Internal tooling (not part of the website)
+.agents
+.claude
+skills-lock.json
