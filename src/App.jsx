@@ -32,7 +32,7 @@ const BARBERS = [
 const TIME_SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 
 const WA_NUMBER = "62xxxxxxxxxx";
-const MAPS_URL = "https://maps.app.goo.gl/XTxdZXY8u41ULo7k9";
+const MAPS_URL = "https://maps.app.goo.gl/vhq7HuJ8Ua6GteiU7";
 
 const formatIDR = (n) =>
   "Rp " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -395,7 +395,7 @@ export default function App() {
             <div className="mt-8">
               <div className="font-display text-[10px] tracking-[0.3em] uppercase text-[#6F6A5E] mb-2">Address</div>
               <p className="text-[15px] leading-relaxed text-[#3A362E] max-w-sm">
-                Jl. [your street address], Balikpapan,<br />East Kalimantan, Indonesia
+                Jl. Belibis, Gunung Bahagia,<br />Balikpapan Selatan, Balikpapan,<br />Kalimantan Timur 76114
               </p>
             </div>
 
@@ -406,10 +406,16 @@ export default function App() {
           </Reveal>
 
           <Reveal delay={150} className="relative aspect-square md:aspect-[4/5] overflow-hidden border border-[#1A1714]/20">
-            <img src={ux("1521590832167-7bcbfaa6381f", 800)} alt="Barclay de Barbeiro interior" onError={(e)=>{e.currentTarget.style.display="none";}}
-                 className="absolute inset-0 w-full h-full object-cover grayscale" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1714]/45 to-transparent" />
-            <div className="absolute bottom-5 left-5 font-display text-[10px] tracking-[0.3em] uppercase text-[#F3EEE3]">Balikpapan · Indonesia</div>
+            <iframe
+              title="Barclay de Barbeiro — Google Maps"
+              src="https://maps.google.com/maps?q=-1.2400617,116.8809858&z=16&output=embed"
+              className="absolute inset-0 w-full h-full grayscale contrast-[1.05]"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+            />
+            <div className="pointer-events-none absolute top-3 left-3 font-display text-[10px] tracking-[0.3em] uppercase text-[#1A1714] bg-[#F3EEE3]/85 px-2 py-1">
+              Barclay de Barbeiro · Balikpapan
+            </div>
           </Reveal>
         </div>
       </section>
