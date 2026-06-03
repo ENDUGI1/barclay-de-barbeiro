@@ -66,7 +66,7 @@ export default function App() {
     const layanan =
       form.layanan ||
       `${currentBarber.services[0].label} - ${formatIDR(currentBarber.services[0].price)}`;
-    const message = `Halo Kak, saya ${form.nama} ingin booking dengan barber ${form.barber}, layanan ${layanan}, pada ${form.tanggal} jam ${form.jam}. No WA saya: ${form.wa}`;
+    const message = `Hi Barclay de Barbeiro, I'd like to book an appointment.\nName: ${form.nama}\nBarber: ${form.barber}\nService: ${layanan}\nDate: ${form.tanggal}\nTime: ${form.jam}\nWhatsApp: ${form.wa}`;
     window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
   };
 
@@ -103,11 +103,11 @@ export default function App() {
         .ulink:hover::after { transform:scaleX(1); transform-origin:left; }
 
         /* Bracket button fill */
-        .btn { position: relative; overflow: hidden; isolation: isolate; transition: color .4s ease; }
+        .btn { display:inline-block; position: relative; overflow: hidden; isolation: isolate; transition: color .4s ease; }
         .btn::before { content:''; position:absolute; inset:0; background:#1A1714; transform:translateY(101%); transition:transform .45s cubic-bezier(0.65,0,0.35,1); z-index:-1; }
         .btn:hover { color:#F3EEE3; }
         .btn:hover::before { transform:translateY(0); }
-        .btn-inv { background:#1A1714; color:#F3EEE3; position:relative; overflow:hidden; isolation:isolate; transition:color .4s ease; }
+        .btn-inv { display:inline-block; background:#1A1714; color:#F3EEE3; position:relative; overflow:hidden; isolation:isolate; transition:color .4s ease; }
         .btn-inv::before { content:''; position:absolute; inset:0; background:#B4532B; transform:translateY(101%); transition:transform .45s cubic-bezier(0.65,0,0.35,1); z-index:-1; }
         .btn-inv:hover::before { transform:translateY(0); }
 
@@ -168,7 +168,7 @@ export default function App() {
       <section id="top" className="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-16 px-5 overflow-hidden">
         <div className="flex items-center justify-between w-full max-w-6xl absolute top-20 left-1/2 -translate-x-1/2 px-5 lg:px-8 anim-fade" style={{ animationDelay: "1.4s" }}>
           <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Est · 2025</span>
-          <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Balikpapan · Kaltim</span>
+          <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Balikpapan · Indonesia</span>
         </div>
 
         {/* Two portrait thumbnails (Di Bawah Pohon move) */}
@@ -210,13 +210,13 @@ export default function App() {
               A Sharper<br /><span className="serif font-normal lowercase tracking-normal">version</span> of you.
             </h2>
             <p className="mt-8 text-[15px] leading-relaxed text-[#3A362E] max-w-md">
-              Bertempat di jantung kota <span className="serif">Balikpapan</span>, Barclay de Barbeiro
-              adalah ruang bagi pria yang menjunjung tinggi presisi, ketenangan, dan karakter.
-              Setiap potongan diperlakukan sebagai kerajinan — bukan sekadar layanan.
+              Set in the heart of <span className="serif">Balikpapan</span>, Barclay de Barbeiro
+              is a space for men who value precision, calm, and character. Every cut is treated
+              as a craft — never just a service.
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-[#6F6A5E] max-w-md">
-              Barber bersertifikasi, peralatan presisi tinggi, dan suasana yang sengaja dibuat
-              tenang. Setiap kunjungan adalah <span className="serif">ritual</span> — bukan rutinitas.
+              Certified barbers, high-precision tools, and a deliberately calm atmosphere.
+              Every visit is a <span className="serif">ritual</span> — not a routine.
             </p>
 
             <div className="grid grid-cols-3 gap-5 mt-12 border-t border-[#1A1714]/15 pt-7">
@@ -252,7 +252,7 @@ export default function App() {
               </h2>
             </div>
             <p className="text-[15px] text-[#6F6A5E] max-w-xs leading-relaxed">
-              Setiap nama di bawah ini adalah seorang <span className="serif">craftsman</span>. Pilih pasangan ahlimu.
+              Every name below is a true <span className="serif">craftsman</span>. Find your perfect match.
             </p>
           </Reveal>
 
@@ -310,8 +310,8 @@ export default function App() {
 
           <div className="border-t border-[#1A1714]/20">
             {[
-              { code: "01", title: "Only Cut",      tag: "cut + styling",                 price: "Mulai Rp 70.000" },
-              { code: "02", title: "Full Services", tag: "cut + wash + hot towel + style", price: "Mulai Rp 70.000" },
+              { code: "01", title: "Only Cut",      tag: "cut + styling",                 price: "From Rp 70.000" },
+              { code: "02", title: "Full Services", tag: "cut + wash + hot towel + style", price: "From Rp 70.000" },
             ].map((s, idx) => (
               <Reveal key={s.title} delay={idx * 120}
                 className="row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-7 sm:py-9 border-b border-[#1A1714]/20">
@@ -325,7 +325,7 @@ export default function App() {
             ))}
           </div>
           <p className="mt-8 text-center text-[11px] tracking-[0.25em] uppercase text-[#6F6A5E]">
-            Harga dapat berbeda tergantung barber yang dipilih
+            Prices may vary depending on your chosen barber
           </p>
         </div>
       </section>
@@ -338,26 +338,26 @@ export default function App() {
             <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
               Book <span className="serif font-normal lowercase tracking-normal">your</span> chair
             </h2>
-            <p className="mt-6 text-[15px] text-[#6F6A5E]">Isi formulir di bawah. Konfirmasi dilakukan via WhatsApp.</p>
+            <p className="mt-6 text-[15px] text-[#6F6A5E]">Fill in the form below. We'll confirm your slot via WhatsApp.</p>
           </Reveal>
 
           <Reveal as="form" delay={120} onSubmit={handleSubmit} className="border border-[#1A1714]/25 p-6 sm:p-10 bg-[#F8F4EA] space-y-6">
-            <Field label="Nama Pelanggan" htmlFor="nama">
+            <Field label="Full Name" htmlFor="nama">
               <input id="nama" name="nama" type="text" required value={form.nama} onChange={handleChange}
-                placeholder="Nama lengkap Anda" className={inputCls} />
+                placeholder="Your full name" className={inputCls} />
             </Field>
-            <Field label="Nomor WhatsApp" htmlFor="wa">
+            <Field label="WhatsApp Number" htmlFor="wa">
               <input id="wa" name="wa" type="tel" required value={form.wa} onChange={handleChange}
-                placeholder="08xx-xxxx-xxxx" className={inputCls} />
+                placeholder="08xx xxxx xxxx" className={inputCls} />
             </Field>
 
             <div className="grid sm:grid-cols-2 gap-6">
-              <Field label="Pilih Barber" htmlFor="barber">
+              <Field label="Select Barber" htmlFor="barber">
                 <select id="barber" name="barber" value={form.barber} onChange={handleChange} className={selectCls}>
                   {BARBERS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
               </Field>
-              <Field label="Pilih Layanan" htmlFor="layanan">
+              <Field label="Select Service" htmlFor="layanan">
                 <select id="layanan" name="layanan" value={form.layanan || layananOptions[0]} onChange={handleChange} className={selectCls}>
                   {layananOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
                 </select>
@@ -365,11 +365,11 @@ export default function App() {
             </div>
 
             <div className="grid sm:grid-cols-2 gap-6">
-              <Field label="Tanggal" htmlFor="tanggal">
+              <Field label="Date" htmlFor="tanggal">
                 <input id="tanggal" name="tanggal" type="date" required value={form.tanggal} onChange={handleChange}
                   className={`${inputCls} [color-scheme:light]`} />
               </Field>
-              <Field label="Jam" htmlFor="jam">
+              <Field label="Time" htmlFor="jam">
                 <select id="jam" name="jam" value={form.jam} onChange={handleChange} className={selectCls}>
                   {TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
@@ -377,10 +377,10 @@ export default function App() {
             </div>
 
             <button type="submit" className="btn-inv rounded-full w-full mt-2 font-display text-xs uppercase tracking-[0.25em] py-4">
-              ( Kirim via WhatsApp → )
+              ( Send via WhatsApp → )
             </button>
             <p className="text-[11px] text-[#9A9486] text-center tracking-wide">
-              Dengan mengirim, Anda akan diarahkan ke WhatsApp untuk konfirmasi.
+              By submitting, you'll be redirected to WhatsApp to confirm your booking.
             </p>
           </Reveal>
         </div>
@@ -395,17 +395,17 @@ export default function App() {
                 Barclay de<br />Barbeiro
               </span>
               <p className="text-[13px] leading-relaxed max-w-xs text-[#9A9486]">
-                Master barbershop di Balikpapan, Kalimantan Timur. Precision, style, character.
+                Master barbershop in Balikpapan, East Kalimantan. Precision, style, character.
               </p>
             </div>
 
             <div className="flex flex-col gap-3 font-display text-[11px] tracking-[0.2em] uppercase">
               <a href={MAPS_URL} target="_blank" rel="noreferrer" className="ulink inline-flex items-center gap-2 w-fit text-[#F3EEE3]">
                 <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
-                Lihat di Google Maps
+                View on Google Maps
               </a>
-              <a href="https://instagram.com/barclaydebarbeiro" target="_blank" rel="noreferrer" className="ulink w-fit">
-                Instagram · @barclaydebarbeiro
+              <a href="https://www.instagram.com/barclay.barbeiro/" target="_blank" rel="noreferrer" className="ulink w-fit">
+                Instagram · @barclay.barbeiro
               </a>
               <a href="#booking" onClick={scrollTo("booking")} className="ulink w-fit">( Book Now )</a>
             </div>
