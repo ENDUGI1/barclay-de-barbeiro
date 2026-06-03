@@ -131,10 +131,42 @@ export default function App() {
         .arrow { display:inline-block; transition: transform .4s cubic-bezier(0.65,0,0.35,1); }
         .group:hover .arrow { transform: translateX(6px); }
 
+        /* Custom cursor (desktop) */
+        .cursor-dot { position:fixed; top:0; left:0; z-index:9999; pointer-events:none; width:12px; height:12px; border-radius:9999px; border:1.5px solid #1A1714; background:transparent; display:grid; place-items:center; opacity:0; transition:width .35s cubic-bezier(.16,1,.3,1), height .35s cubic-bezier(.16,1,.3,1), background-color .35s, border-color .35s, opacity .25s; }
+        .cursor-dot.on { opacity:1; }
+        .cursor-dot.labeled { width:74px; height:74px; background:#1A1714; border-color:#1A1714; }
+        .cursor-dot span { font-family:'Archivo',sans-serif; font-weight:600; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:#F3EEE3; opacity:0; transform:scale(.6); transition:opacity .25s, transform .25s; }
+        .cursor-dot.labeled span { opacity:1; transform:scale(1); }
+        body.has-custom-cursor, body.has-custom-cursor a, body.has-custom-cursor button, body.has-custom-cursor select, body.has-custom-cursor [data-cursor] { cursor:none; }
+        @media (pointer:coarse){ .cursor-dot{ display:none!important; } }
+
+        /* Marquee */
+        .marquee { overflow:hidden; white-space:nowrap; }
+        .marquee-track { display:inline-flex; align-items:center; animation: marquee var(--mq,30s) linear infinite; }
+        .marquee.rev .marquee-track { animation-direction: reverse; }
+        .marquee:hover .marquee-track { animation-play-state: paused; }
+        @keyframes marquee { from{ transform:translateX(0); } to{ transform:translateX(-50%); } }
+
+        /* Drag filmstrip */
+        .filmstrip { scrollbar-width:none; -ms-overflow-style:none; cursor:grab; }
+        .filmstrip::-webkit-scrollbar { display:none; }
+        .filmstrip.dragging { cursor:grabbing; scroll-behavior:auto; }
+        .filmstrip.dragging img { pointer-events:none; }
+
+        /* Magnetic */
+        .magnetic { transition: transform .35s cubic-bezier(.16,1,.3,1); will-change: transform; }
+
+        /* Heading mask reveal */
+        .maskline { clip-path: inset(0 0 108% 0); transition: clip-path 1s cubic-bezier(.16,1,.3,1) .05s; }
+        .reveal.in-view .maskline { clip-path: inset(-14% 0 -14% 0); }
+
         @media (prefers-reduced-motion: reduce) {
-          .anim-rise,.anim-fade,.anim-drawx,.reveal { animation:none!important; transition:none!important; opacity:1!important; transform:none!important; }
+          .anim-rise,.anim-fade,.anim-drawx,.reveal,.marquee-track,.magnetic { animation:none!important; transition:none!important; opacity:1!important; transform:none!important; }
+          .maskline { clip-path:none!important; }
         }
       `}</style>
+
+      <CustomCursor />
 
       {/* NAVBAR */}
       <nav className="fixed top-0 inset-x-0 z-50 bg-[#F3EEE3]/90 backdrop-blur-sm border-b border-[#1A1714]/15">
@@ -204,22 +236,26 @@ export default function App() {
           Precision — Style — Character
         </p>
 
-        <a href="#booking" onClick={scrollTo("booking")}
-           className="btn-inv rounded-full mt-9 font-display text-xs uppercase tracking-[0.25em] px-9 py-4 anim-fade" style={{ animationDelay: "0.8s" }}>
-          ( Book Your Chair )
-        </a>
+        <Magnetic strength={0.4} className="mt-9">
+          <a href="#booking" onClick={scrollTo("booking")}
+             className="btn-inv rounded-full font-display text-xs uppercase tracking-[0.25em] px-9 py-4 anim-fade" style={{ animationDelay: "0.8s" }}>
+            ( Book Your Chair )
+          </a>
+        </Magnetic>
 
         <div className="absolute bottom-7 left-1/2 -translate-x-1/2 anim-fade" style={{ animationDelay: "1.4s" }}>
           <span className="font-display text-[10px] tracking-[0.4em] uppercase text-[#6F6A5E]">Scroll ↓</span>
         </div>
       </section>
 
+      <Marquee text="Precision — Style — Character" dark speed="32s" />
+
       {/* ABOUT */}
-      <section id="about" className="bg-[#E9E3D4] py-24 lg:py-32 border-y border-[#1A1714]/12">
+      <section id="about" className="bg-[#E9E3D4] py-24 lg:py-32 border-b border-[#1A1714]/12">
         <div className="max-w-7xl mx-auto px-5 lg:px-8 grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
           <Reveal>
             <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-6">( 01 — About )</div>
-            <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.92] tracking-[-0.03em]">
+            <h2 className="maskline font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.92] tracking-[-0.03em]">
               A Sharper<br /><span className="serif font-normal lowercase tracking-normal">version</span> of you.
             </h2>
             <p className="mt-8 text-[15px] leading-relaxed text-[#3A362E] max-w-md">
@@ -260,7 +296,7 @@ export default function App() {
           <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-14">
             <div>
               <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 02 — The Team )</div>
-              <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+              <h2 className="maskline font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
                 Our <span className="serif font-normal lowercase tracking-normal">barbers</span>
               </h2>
             </div>
@@ -271,7 +307,7 @@ export default function App() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
             {BARBERS.map((b, idx) => (
-              <Reveal as="article" key={b.id} delay={(idx % 3) * 100} className="card group">
+              <Reveal as="article" key={b.id} delay={(idx % 3) * 100} data-cursor="Book" className="card group">
                 <div className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20 mb-4 bg-[#E9E3D4]">
                   <span className="absolute inset-0 flex items-center justify-center font-display font-extrabold text-5xl text-[#1A1714]/25">{b.id}</span>
                   <img src={b.img} alt={`Barber ${b.name}`} loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}
@@ -317,7 +353,7 @@ export default function App() {
           <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-14">
             <div>
               <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 03 — The Work )</div>
-              <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+              <h2 className="maskline font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
                 Fresh <span className="serif font-normal lowercase tracking-normal">cuts</span>
               </h2>
             </div>
@@ -328,17 +364,8 @@ export default function App() {
             </p>
           </Reveal>
 
-          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
-            {GALLERY.map((src, i) => (
-              <Reveal as="div" key={i} delay={(i % 3) * 80}
-                className="group relative aspect-[4/5] overflow-hidden border border-[#1A1714]/15 bg-[#E9E3D4]">
-                <img src={src} alt={`Haircut by Barclay de Barbeiro #${i + 1}`} loading="lazy"
-                  onError={(e) => { e.currentTarget.style.display = "none"; }}
-                  className="w-full h-full object-cover grayscale transition-transform duration-700 ease-out group-hover:scale-105" />
-                <span className="absolute bottom-2 left-2 font-display text-[10px] tracking-[0.25em] uppercase text-[#F3EEE3] mix-blend-difference">/{String(i + 1).padStart(2, "0")}</span>
-              </Reveal>
-            ))}
-          </div>
+          <Filmstrip />
+          <div className="mt-5 font-display text-[10px] tracking-[0.35em] uppercase text-[#9A9486]">← Drag to explore →</div>
         </div>
       </section>
 
@@ -347,7 +374,7 @@ export default function App() {
         <div className="max-w-5xl mx-auto px-5 lg:px-8">
           <Reveal className="text-center mb-14">
             <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 04 — Price List )</div>
-            <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+            <h2 className="maskline font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
               The <span className="serif font-normal lowercase tracking-normal">menu</span>
             </h2>
           </Reveal>
@@ -374,12 +401,14 @@ export default function App() {
         </div>
       </section>
 
+      <Marquee text="Barclay de Barbeiro — Master Barbershop" reverse speed="38s" />
+
       {/* HOURS & LOCATION */}
       <section id="visit" className="py-24 lg:py-32 border-t border-[#1A1714]/12">
         <div className="max-w-7xl mx-auto px-5 lg:px-8 grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
           <Reveal>
             <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 05 — Visit Us )</div>
-            <h2 className="font-display font-extrabold uppercase text-[2.6rem] sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+            <h2 className="maskline font-display font-extrabold uppercase text-[2.6rem] sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
               Hours <span className="serif font-normal lowercase tracking-normal">&</span> location
             </h2>
 
@@ -399,10 +428,12 @@ export default function App() {
               </p>
             </div>
 
-            <a href={MAPS_URL} target="_blank" rel="noreferrer"
-               className="btn-inv rounded-full inline-block mt-7 font-display text-xs uppercase tracking-[0.25em] px-8 py-4">
-              ( Open in Google Maps )
-            </a>
+            <Magnetic strength={0.4} className="mt-7">
+              <a href={MAPS_URL} target="_blank" rel="noreferrer"
+                 className="btn-inv rounded-full inline-block font-display text-xs uppercase tracking-[0.25em] px-8 py-4">
+                ( Open in Google Maps )
+              </a>
+            </Magnetic>
           </Reveal>
 
           <Reveal delay={150} className="relative aspect-square md:aspect-[4/5] overflow-hidden border border-[#1A1714]/20">
@@ -425,7 +456,7 @@ export default function App() {
         <div className="max-w-3xl mx-auto px-5 lg:px-8">
           <Reveal className="text-center mb-12">
             <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 06 — Reservation )</div>
-            <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+            <h2 className="maskline font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
               Book <span className="serif font-normal lowercase tracking-normal">your</span> chair
             </h2>
             <p className="mt-6 text-[15px] text-[#6F6A5E]">Fill in the form below. We'll confirm your slot via WhatsApp.</p>
@@ -551,5 +582,132 @@ function Field({ label, htmlFor, children }) {
       <span className="block font-display text-[10px] tracking-[0.3em] text-[#6F6A5E] mb-2 uppercase">{label}</span>
       {children}
     </label>
+  );
+}
+
+/* Custom cursor with contextual label (desktop, fine-pointer only) */
+function CustomCursor() {
+  const ref = useRef(null);
+  const [label, setLabel] = useState("");
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const fine = window.matchMedia("(pointer:fine)").matches;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fine || reduce) return;
+    document.body.classList.add("has-custom-cursor");
+    const pos = { x: innerWidth / 2, y: innerHeight / 2 };
+    const cur = { ...pos };
+    let raf;
+    const loop = () => {
+      cur.x += (pos.x - cur.x) * 0.2;
+      cur.y += (pos.y - cur.y) * 0.2;
+      if (ref.current) ref.current.style.transform = `translate3d(${cur.x}px, ${cur.y}px, 0) translate(-50%, -50%)`;
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    const move = (e) => {
+      pos.x = e.clientX; pos.y = e.clientY; setOn(true);
+      const t = e.target.closest?.("[data-cursor]");
+      setLabel(t ? t.getAttribute("data-cursor") : "");
+    };
+    const leave = () => setOn(false);
+    window.addEventListener("mousemove", move);
+    document.addEventListener("mouseleave", leave);
+    window.addEventListener("blur", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("mousemove", move);
+      document.removeEventListener("mouseleave", leave);
+      window.removeEventListener("blur", leave);
+      document.body.classList.remove("has-custom-cursor");
+    };
+  }, []);
+  return (
+    <div ref={ref} aria-hidden="true" className={`cursor-dot ${on ? "on" : ""} ${label ? "labeled" : ""}`}>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+/* Infinite marquee band */
+function Marquee({ text, dark = false, reverse = false, speed = "30s" }) {
+  const phrase = (
+    <span className="inline-flex items-center">
+      {Array.from({ length: 6 }).map((_, i) => (
+        <span key={i} className="inline-flex items-center font-display font-extrabold uppercase tracking-[-0.01em] text-[clamp(1.5rem,4vw,2.75rem)]">
+          {text}<span className="accent mx-5 sm:mx-8 font-normal">✦</span>
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <div className={`marquee ${reverse ? "rev" : ""} py-5 sm:py-7 border-y ${dark ? "bg-[#1A1714] text-[#F3EEE3] border-[#F3EEE3]/15" : "bg-[#F3EEE3] text-[#1A1714] border-[#1A1714]/15"}`} style={{ ["--mq"]: speed }}>
+      <div className="marquee-track">
+        <span aria-hidden="false">{phrase}</span>
+        <span aria-hidden="true">{phrase}</span>
+      </div>
+    </div>
+  );
+}
+
+/* Magnetic wrapper (desktop) */
+function Magnetic({ children, strength = 0.3, className = "" }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.matchMedia("(pointer:fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const move = (e) => {
+      const r = el.getBoundingClientRect();
+      const x = e.clientX - (r.left + r.width / 2);
+      const y = e.clientY - (r.top + r.height / 2);
+      el.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
+    };
+    const reset = () => { el.style.transform = ""; };
+    el.addEventListener("mousemove", move);
+    el.addEventListener("mouseleave", reset);
+    return () => { el.removeEventListener("mousemove", move); el.removeEventListener("mouseleave", reset); };
+  }, [strength]);
+  return <span ref={ref} className={`magnetic inline-block ${className}`}>{children}</span>;
+}
+
+/* Drag-to-scroll for the gallery filmstrip */
+function useDragScroll() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let down = false, startX = 0, startScroll = 0, moved = false;
+    const onDown = (e) => { down = true; moved = false; startX = e.pageX; startScroll = el.scrollLeft; el.classList.add("dragging"); };
+    const onMove = (e) => { if (!down) return; const dx = e.pageX - startX; if (Math.abs(dx) > 4) moved = true; el.scrollLeft = startScroll - dx; };
+    const onUp = () => { down = false; el.classList.remove("dragging"); };
+    const onClick = (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); } };
+    el.addEventListener("mousedown", onDown);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    el.addEventListener("click", onClick, true);
+    return () => {
+      el.removeEventListener("mousedown", onDown);
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      el.removeEventListener("click", onClick, true);
+    };
+  }, []);
+  return ref;
+}
+
+/* Draggable gallery filmstrip */
+function Filmstrip() {
+  const ref = useDragScroll();
+  return (
+    <div ref={ref} data-cursor="Drag" className="filmstrip flex gap-3 lg:gap-4 overflow-x-auto pb-2 select-none">
+      {GALLERY.map((src, i) => (
+        <div key={i} className="group relative shrink-0 w-[240px] sm:w-[290px] aspect-[3/4] overflow-hidden border border-[#1A1714]/15 bg-[#E9E3D4]">
+          <img src={src} alt={`Haircut by Barclay de Barbeiro #${i + 1}`} loading="lazy" draggable="false"
+            onError={(e) => { e.currentTarget.style.display = "none"; }}
+            className="w-full h-full object-cover grayscale pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105" />
+          <span className="absolute bottom-2 left-2 font-display text-[10px] tracking-[0.25em] uppercase text-[#F3EEE3] mix-blend-difference">/{String(i + 1).padStart(2, "0")}</span>
+        </div>
+      ))}
+    </div>
   );
 }
