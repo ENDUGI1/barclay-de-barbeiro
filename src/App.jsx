@@ -10,6 +10,16 @@ const IMG = {
   about: ux("1585747860715-2ba37e788b70", 900),  // barbershop interior
 };
 
+// Gallery placeholders — swap with real photos from @barclay.barbeiro
+const GALLERY = [
+  ux("1599351431202-1e0f0137899a", 700), // fade close-up
+  ux("1605497788044-5a32c7078486", 500), // barber cutting
+  ux("1521590832167-7bcbfaa6381f", 500), // shop interior
+  ux("1503951914875-452162b0f3f1", 500), // hot-towel shave
+  ux("1585747860715-2ba37e788b70", 500), // dark interior
+  ux("1517832606299-7ae9b720a186", 500), // grooming detail
+];
+
 const BARBERS = [
   { id: "DK",   name: "DK",   img: ux("1519085360753-af0119f7cbe7", 500), services: [{ label: "Full Services", price: 100000 }] },
   { id: "KAY",  name: "KAY",  img: ux("1507003211169-0a1dd7228f2d", 500), services: [{ label: "Only Cut", price: 70000 }, { label: "Full Services", price: 90000 }] },
@@ -138,6 +148,7 @@ export default function App() {
           <ul className="hidden md:flex items-center gap-9 font-display text-xs uppercase tracking-[0.2em] font-medium">
             <li><a href="#about"    onClick={scrollTo("about")}    className="ulink">About</a></li>
             <li><a href="#barbers"  onClick={scrollTo("barbers")}  className="ulink">Barbers</a></li>
+            <li><a href="#gallery"  onClick={scrollTo("gallery")}  className="ulink">Gallery</a></li>
             <li><a href="#services" onClick={scrollTo("services")} className="ulink">Services</a></li>
             <li>
               <a href="#booking" onClick={scrollTo("booking")}
@@ -158,7 +169,9 @@ export default function App() {
           <ul className="px-5 pb-6 pt-1 font-display uppercase tracking-[0.2em] text-sm border-t border-[#1A1714]/10">
             <li><a href="#about"    onClick={scrollTo("about")}    className="block py-3 border-b border-[#1A1714]/10">About</a></li>
             <li><a href="#barbers"  onClick={scrollTo("barbers")}  className="block py-3 border-b border-[#1A1714]/10">Barbers</a></li>
+            <li><a href="#gallery"  onClick={scrollTo("gallery")}  className="block py-3 border-b border-[#1A1714]/10">Gallery</a></li>
             <li><a href="#services" onClick={scrollTo("services")} className="block py-3 border-b border-[#1A1714]/10">Services</a></li>
+            <li><a href="#visit"    onClick={scrollTo("visit")}    className="block py-3 border-b border-[#1A1714]/10">Visit</a></li>
             <li><a href="#booking"  onClick={scrollTo("booking")}  className="block py-3 mt-3 border border-[#1A1714] rounded-full text-center">( Book Now )</a></li>
           </ul>
         </div>
@@ -220,7 +233,7 @@ export default function App() {
             </p>
 
             <div className="grid grid-cols-3 gap-5 mt-12 border-t border-[#1A1714]/15 pt-7">
-              {[["06","Master Barbers"],["2.5K+","Cuts Delivered"],["5.0","Avg Rating"]].map(([n,l]) => (
+              {[["06","Master Barbers"],["02","Signature Services"],["2025","Established"]].map(([n,l]) => (
                 <div key={l}>
                   <div className="font-display text-3xl font-extrabold tracking-tight">{n}</div>
                   <div className="text-[10px] tracking-[0.2em] uppercase text-[#6F6A5E] mt-1">{l}</div>
@@ -298,11 +311,42 @@ export default function App() {
         </div>
       </section>
 
+      {/* GALLERY */}
+      <section id="gallery" className="py-24 lg:py-32">
+        <div className="max-w-7xl mx-auto px-5 lg:px-8">
+          <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-14">
+            <div>
+              <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 03 — The Work )</div>
+              <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+                Fresh <span className="serif font-normal lowercase tracking-normal">cuts</span>
+              </h2>
+            </div>
+            <p className="text-[15px] text-[#6F6A5E] max-w-xs leading-relaxed">
+              A glimpse of the craft. Follow{" "}
+              <a href="https://www.instagram.com/barclay.barbeiro/" target="_blank" rel="noreferrer" className="serif text-[#1A1714] ulink">@barclay.barbeiro</a>{" "}
+              for the latest work.
+            </p>
+          </Reveal>
+
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 lg:gap-4">
+            {GALLERY.map((src, i) => (
+              <Reveal as="div" key={i} delay={(i % 3) * 80}
+                className="group relative aspect-[4/5] overflow-hidden border border-[#1A1714]/15 bg-[#E9E3D4]">
+                <img src={src} alt={`Haircut by Barclay de Barbeiro #${i + 1}`} loading="lazy"
+                  onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  className="w-full h-full object-cover grayscale transition-transform duration-700 ease-out group-hover:scale-105" />
+                <span className="absolute bottom-2 left-2 font-display text-[10px] tracking-[0.25em] uppercase text-[#F3EEE3] mix-blend-difference">/{String(i + 1).padStart(2, "0")}</span>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* SERVICES */}
       <section id="services" className="bg-[#E9E3D4] py-24 lg:py-32 border-y border-[#1A1714]/12">
         <div className="max-w-5xl mx-auto px-5 lg:px-8">
           <Reveal className="text-center mb-14">
-            <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 03 — Price List )</div>
+            <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 04 — Price List )</div>
             <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
               The <span className="serif font-normal lowercase tracking-normal">menu</span>
             </h2>
@@ -330,11 +374,51 @@ export default function App() {
         </div>
       </section>
 
+      {/* HOURS & LOCATION */}
+      <section id="visit" className="py-24 lg:py-32 border-t border-[#1A1714]/12">
+        <div className="max-w-7xl mx-auto px-5 lg:px-8 grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
+          <Reveal>
+            <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 05 — Visit Us )</div>
+            <h2 className="font-display font-extrabold uppercase text-[2.6rem] sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+              Hours <span className="serif font-normal lowercase tracking-normal">&</span> location
+            </h2>
+
+            <div className="mt-9 border-t border-[#1A1714]/15">
+              {[["Open Daily","09:00 — 17:00"],["Lunch Break","12:00 — 13:00"]].map(([d,h]) => (
+                <div key={d} className="flex items-baseline justify-between py-4 border-b border-[#1A1714]/15">
+                  <span className="font-display uppercase tracking-[0.15em] text-sm">{d}</span>
+                  <span className="font-display font-semibold tracking-tight">{h}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-8">
+              <div className="font-display text-[10px] tracking-[0.3em] uppercase text-[#6F6A5E] mb-2">Address</div>
+              <p className="text-[15px] leading-relaxed text-[#3A362E] max-w-sm">
+                Jl. [your street address], Balikpapan,<br />East Kalimantan, Indonesia
+              </p>
+            </div>
+
+            <a href={MAPS_URL} target="_blank" rel="noreferrer"
+               className="btn-inv rounded-full inline-block mt-7 font-display text-xs uppercase tracking-[0.25em] px-8 py-4">
+              ( Open in Google Maps )
+            </a>
+          </Reveal>
+
+          <Reveal delay={150} className="relative aspect-square md:aspect-[4/5] overflow-hidden border border-[#1A1714]/20">
+            <img src={ux("1521590832167-7bcbfaa6381f", 800)} alt="Barclay de Barbeiro interior" onError={(e)=>{e.currentTarget.style.display="none";}}
+                 className="absolute inset-0 w-full h-full object-cover grayscale" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1714]/45 to-transparent" />
+            <div className="absolute bottom-5 left-5 font-display text-[10px] tracking-[0.3em] uppercase text-[#F3EEE3]">Balikpapan · Indonesia</div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* BOOKING */}
-      <section id="booking" className="py-24 lg:py-32">
+      <section id="booking" className="py-24 lg:py-32 border-t border-[#1A1714]/12">
         <div className="max-w-3xl mx-auto px-5 lg:px-8">
           <Reveal className="text-center mb-12">
-            <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 04 — Reservation )</div>
+            <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 06 — Reservation )</div>
             <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
               Book <span className="serif font-normal lowercase tracking-normal">your</span> chair
             </h2>
@@ -407,6 +491,7 @@ export default function App() {
               <a href="https://www.instagram.com/barclay.barbeiro/" target="_blank" rel="noreferrer" className="ulink w-fit">
                 Instagram · @barclay.barbeiro
               </a>
+              <a href="#visit" onClick={scrollTo("visit")} className="ulink w-fit">Hours &amp; Location</a>
               <a href="#booking" onClick={scrollTo("booking")} className="ulink w-fit">( Book Now )</a>
             </div>
           </div>
