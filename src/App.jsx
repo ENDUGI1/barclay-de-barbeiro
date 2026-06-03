@@ -1,12 +1,13 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 
-// Grayscale Unsplash imagery (desaturated server-side + CSS for strict monochrome)
+// Grayscale Unsplash imagery (desaturated server-side + CSS for the editorial look)
 const ux = (id, w = 600) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70&sat=-100`;
 
 const IMG = {
-  heroBg: ux("1585747860715-2ba37e788b70", 1600), // dark barbershop interior
-  about: ux("1599351431202-1e0f0137899a", 900),    // clipper fade close-up
+  heroA: ux("1503951914875-452162b0f3f1", 500), // shave action
+  heroB: ux("1599351431202-1e0f0137899a", 500), // fade close-up
+  about: ux("1585747860715-2ba37e788b70", 900),  // barbershop interior
 };
 
 const BARBERS = [
@@ -21,7 +22,6 @@ const BARBERS = [
 const TIME_SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 
 const WA_NUMBER = "62xxxxxxxxxx";
-
 const MAPS_URL = "https://maps.app.goo.gl/XTxdZXY8u41ULo7k9";
 
 const formatIDR = (n) =>
@@ -54,8 +54,8 @@ export default function App() {
     setForm((prev) => {
       const next = { ...prev, [name]: value };
       if (name === "barber") {
-        const nextBarber = BARBERS.find((b) => b.id === value) ?? BARBERS[0];
-        next.layanan = `${nextBarber.services[0].label} - ${formatIDR(nextBarber.services[0].price)}`;
+        const nb = BARBERS.find((b) => b.id === value) ?? BARBERS[0];
+        next.layanan = `${nb.services[0].label} - ${formatIDR(nb.services[0].price)}`;
       }
       return next;
     });
@@ -67,326 +67,215 @@ export default function App() {
       form.layanan ||
       `${currentBarber.services[0].label} - ${formatIDR(currentBarber.services[0].price)}`;
     const message = `Halo Kak, saya ${form.nama} ingin booking dengan barber ${form.barber}, layanan ${layanan}, pada ${form.tanggal} jam ${form.jam}. No WA saya: ${form.wa}`;
-    const url = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`;
-    window.open(url, "_blank");
+    window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
   };
 
   const scrollTo = (id) => (e) => {
     e.preventDefault();
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     setNavOpen(false);
   };
 
   return (
-    <div className="font-body bg-black text-white antialiased selection:bg-white selection:text-black">
+    <div className="font-body bg-[#F3EEE3] text-[#1A1714] antialiased selection:bg-[#1A1714] selection:text-[#F3EEE3]">
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,700&family=Instrument+Serif:ital@0;1&display=swap');
         html { scroll-behavior: smooth; }
-        body { font-family: 'Inter', sans-serif; background: #000; }
-        .font-display { font-family: 'Oswald', sans-serif; letter-spacing: 0.02em; }
-        .font-body { font-family: 'Inter', sans-serif; }
-        .gold { color: #c9a96e; }
-        .gold-border { border-color: #c9a96e; }
-        .hairline { background: linear-gradient(90deg, transparent, #c9a96e 50%, transparent); }
-        .vstripe { background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0 1px, transparent 1px 24px); }
+        body { font-family: 'Archivo', sans-serif; background: #F3EEE3; }
+        .font-display { font-family: 'Archivo', sans-serif; letter-spacing: -0.02em; }
+        .font-body { font-family: 'Archivo', sans-serif; }
+        .serif { font-family: 'Instrument Serif', serif; font-style: italic; letter-spacing: 0; }
+        .accent { color: #B4532B; }
 
-        /* Hero cinematic entrance */
-        @keyframes rise {
-          0%   { opacity: 0; transform: translateY(60px); clip-path: inset(0 0 100% 0); }
-          60%  { opacity: 1; }
-          100% { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0 0); }
-        }
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes drawX {
-          from { transform: scaleX(0); }
-          to   { transform: scaleX(1); }
-        }
-        @keyframes goldPulse {
-          0%, 100% { opacity: 0.6; }
-          50%      { opacity: 1; }
-        }
-        @keyframes scrollDot {
-          0%   { transform: translateY(-100%); opacity: 0; }
-          30%  { opacity: 1; }
-          100% { transform: translateY(100%); opacity: 0; }
-        }
-        @keyframes marquee {
-          from { transform: translateX(0); }
-          to   { transform: translateX(-50%); }
-        }
-
-        .anim-rise   { opacity: 0; animation: rise 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-        .anim-fade   { opacity: 0; animation: fadeIn 0.9s ease-out forwards; }
-        .anim-drawx  { transform: scaleX(0); transform-origin: center; animation: drawX 0.9s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
-        .anim-pulse  { animation: goldPulse 2.4s ease-in-out infinite; }
-        .scroll-cue::after {
-          content: ''; position: absolute; left: 50%; top: 0; width: 1px; height: 8px;
-          background: #c9a96e; animation: scrollDot 1.8s ease-in-out infinite;
-        }
-
-        /* Reveal on scroll */
-        .reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); will-change: opacity, transform; }
+        /* Entrance + reveal */
+        @keyframes rise { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes drawx { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .anim-rise { opacity: 0; animation: rise 1s cubic-bezier(0.16,1,0.3,1) forwards; }
+        .anim-fade { opacity: 0; animation: fade 1s ease-out forwards; }
+        .anim-drawx { transform: scaleX(0); transform-origin: left; animation: drawx 1s cubic-bezier(0.65,0,0.35,1) forwards; }
+        .reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s cubic-bezier(0.16,1,0.3,1), transform .9s cubic-bezier(0.16,1,0.3,1); }
         .reveal.in-view { opacity: 1; transform: translateY(0); }
 
-        /* Hover micro-interactions */
-        .nav-link { position: relative; }
-        .nav-link::after {
-          content: ''; position: absolute; left: 0; bottom: -6px; height: 1px; width: 100%;
-          background: #c9a96e; transform: scaleX(0); transform-origin: right;
-          transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
-        }
-        .nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+        /* Underline link */
+        .ulink { position: relative; }
+        .ulink::after { content:''; position:absolute; left:0; bottom:-3px; height:1px; width:100%; background:#1A1714; transform:scaleX(0); transform-origin:right; transition:transform .4s cubic-bezier(0.65,0,0.35,1); }
+        .ulink:hover::after { transform:scaleX(1); transform-origin:left; }
 
-        .service-row { position: relative; overflow: hidden; }
-        .service-row::before {
-          content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
-          background: #c9a96e; transform: scaleY(0); transform-origin: bottom;
-          transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1);
-        }
-        .service-row:hover::before { transform: scaleY(1); transform-origin: top; }
+        /* Bracket button fill */
+        .btn { position: relative; overflow: hidden; isolation: isolate; transition: color .4s ease; }
+        .btn::before { content:''; position:absolute; inset:0; background:#1A1714; transform:translateY(101%); transition:transform .45s cubic-bezier(0.65,0,0.35,1); z-index:-1; }
+        .btn:hover { color:#F3EEE3; }
+        .btn:hover::before { transform:translateY(0); }
+        .btn-inv { background:#1A1714; color:#F3EEE3; position:relative; overflow:hidden; isolation:isolate; transition:color .4s ease; }
+        .btn-inv::before { content:''; position:absolute; inset:0; background:#B4532B; transform:translateY(101%); transition:transform .45s cubic-bezier(0.65,0,0.35,1); z-index:-1; }
+        .btn-inv:hover::before { transform:translateY(0); }
 
-        .barber-card { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s; }
-        .barber-card:hover { transform: translateY(-4px); }
-        .barber-card .avatar { transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s; }
-        .barber-card:hover .avatar { transform: scale(1.06) rotate(-3deg); }
-        .barber-card .arrow { display: inline-block; transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1); }
-        .barber-card:hover .arrow { transform: translateX(8px); }
-
-        .btn-shine { position: relative; overflow: hidden; isolation: isolate; display: inline-block; }
-        .btn-shine::before {
-          content: ''; position: absolute; inset: 0; background: #ffffff; transform: translateX(-101%);
-          transition: transform 0.5s cubic-bezier(0.65, 0, 0.35, 1); z-index: -1;
-        }
-        .btn-shine:hover::before { transform: translateX(0); }
-        .btn-shine:hover { color: #000; }
+        /* Cards */
+        .card { transition: transform .5s cubic-bezier(0.16,1,0.3,1); }
+        .card:hover { transform: translateY(-5px); }
+        .card img { transition: transform .8s cubic-bezier(0.16,1,0.3,1); }
+        .card:hover img { transform: scale(1.05); }
+        .row { transition: background-color .3s ease, padding-left .4s cubic-bezier(0.65,0,0.35,1); }
+        .row:hover { background:#EDE7D8; padding-left: 1.25rem; }
+        .arrow { display:inline-block; transition: transform .4s cubic-bezier(0.65,0,0.35,1); }
+        .group:hover .arrow { transform: translateX(6px); }
 
         @media (prefers-reduced-motion: reduce) {
-          .anim-rise, .anim-fade, .anim-drawx, .anim-pulse, .scroll-cue::after,
-          .reveal { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+          .anim-rise,.anim-fade,.anim-drawx,.reveal { animation:none!important; transition:none!important; opacity:1!important; transform:none!important; }
         }
       `}</style>
 
       {/* NAVBAR */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/95 backdrop-blur-sm border-b border-zinc-800">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
-          <a
-            href="#top"
-            onClick={scrollTo("top")}
-            className="font-display text-lg sm:text-xl font-semibold tracking-widest text-white"
-          >
-            BARCLAY <span className="gold">·</span> DE BARBEIRO
+      <nav className="fixed top-0 inset-x-0 z-50 bg-[#F3EEE3]/90 backdrop-blur-sm border-b border-[#1A1714]/15">
+        <div className="max-w-7xl mx-auto px-5 lg:px-8 h-16 flex items-center justify-between">
+          <a href="#top" onClick={scrollTo("top")} className="leading-none">
+            <span className="block border border-[#1A1714] px-2 py-1 font-display font-extrabold text-[11px] tracking-[0.18em] uppercase">
+              Barclay de<br />Barbeiro
+            </span>
           </a>
 
-          <ul className="hidden md:flex items-center gap-10 font-display text-sm uppercase tracking-[0.2em]">
-            <li><a href="#about"    onClick={scrollTo("about")}    className="nav-link hover:text-white transition-colors duration-200">About</a></li>
-            <li><a href="#barbers"  onClick={scrollTo("barbers")}  className="nav-link hover:text-white transition-colors duration-200">Barbers</a></li>
-            <li><a href="#services" onClick={scrollTo("services")} className="nav-link hover:text-white transition-colors duration-200">Services</a></li>
+          <ul className="hidden md:flex items-center gap-9 font-display text-xs uppercase tracking-[0.2em] font-medium">
+            <li><a href="#about"    onClick={scrollTo("about")}    className="ulink">About</a></li>
+            <li><a href="#barbers"  onClick={scrollTo("barbers")}  className="ulink">Barbers</a></li>
+            <li><a href="#services" onClick={scrollTo("services")} className="ulink">Services</a></li>
             <li>
-              <a
-                href="#booking"
-                onClick={scrollTo("booking")}
-                className="btn-shine rounded-none border border-white px-5 py-2 transition-colors duration-200"
-              >
-                Book Now
+              <a href="#booking" onClick={scrollTo("booking")}
+                 className="btn border border-[#1A1714] rounded-full px-5 py-2 tracking-[0.2em]">
+                ( Book Now )
               </a>
             </li>
           </ul>
 
-          <button
-            aria-label="Toggle menu"
-            onClick={() => setNavOpen((v) => !v)}
-            className="md:hidden flex flex-col gap-1.5 p-2"
-          >
-            <span className={`block h-px w-6 bg-white transition-transform duration-200 ${navOpen ? "translate-y-2 rotate-45" : ""}`} />
-            <span className={`block h-px w-6 bg-white transition-opacity duration-200 ${navOpen ? "opacity-0" : ""}`} />
-            <span className={`block h-px w-6 bg-white transition-transform duration-200 ${navOpen ? "-translate-y-2 -rotate-45" : ""}`} />
+          <button aria-label="Menu" onClick={() => setNavOpen((v) => !v)} className="md:hidden flex flex-col gap-[5px] p-2">
+            <span className={`block h-[1.5px] w-6 bg-[#1A1714] transition-transform duration-200 ${navOpen ? "translate-y-[6.5px] rotate-45" : ""}`} />
+            <span className={`block h-[1.5px] w-6 bg-[#1A1714] transition-opacity duration-200 ${navOpen ? "opacity-0" : ""}`} />
+            <span className={`block h-[1.5px] w-6 bg-[#1A1714] transition-transform duration-200 ${navOpen ? "-translate-y-[6.5px] -rotate-45" : ""}`} />
           </button>
         </div>
 
-        {/* Mobile menu */}
         <div className={`md:hidden overflow-hidden transition-[max-height] duration-300 ${navOpen ? "max-h-96" : "max-h-0"}`}>
-          <ul className="px-6 pb-6 pt-2 font-display uppercase tracking-[0.2em] text-sm border-t border-zinc-800 bg-black">
-            <li><a href="#about"    onClick={scrollTo("about")}    className="block py-3 border-b border-zinc-900">About</a></li>
-            <li><a href="#barbers"  onClick={scrollTo("barbers")}  className="block py-3 border-b border-zinc-900">Barbers</a></li>
-            <li><a href="#services" onClick={scrollTo("services")} className="block py-3 border-b border-zinc-900">Services</a></li>
-            <li><a href="#booking"  onClick={scrollTo("booking")}  className="block py-3 mt-2 border border-white text-center">Book Now</a></li>
+          <ul className="px-5 pb-6 pt-1 font-display uppercase tracking-[0.2em] text-sm border-t border-[#1A1714]/10">
+            <li><a href="#about"    onClick={scrollTo("about")}    className="block py-3 border-b border-[#1A1714]/10">About</a></li>
+            <li><a href="#barbers"  onClick={scrollTo("barbers")}  className="block py-3 border-b border-[#1A1714]/10">Barbers</a></li>
+            <li><a href="#services" onClick={scrollTo("services")} className="block py-3 border-b border-[#1A1714]/10">Services</a></li>
+            <li><a href="#booking"  onClick={scrollTo("booking")}  className="block py-3 mt-3 border border-[#1A1714] rounded-full text-center">( Book Now )</a></li>
           </ul>
         </div>
       </nav>
 
       {/* HERO */}
-      <section id="top" className="relative h-screen flex items-center justify-center bg-black overflow-hidden">
-        <img
-          src={IMG.heroBg}
-          alt=""
-          aria-hidden="true"
-          onError={(e) => { e.currentTarget.style.display = "none"; }}
-          className="absolute inset-0 w-full h-full object-cover grayscale opacity-30 scale-105"
-        />
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="absolute inset-0 vstripe opacity-40" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black via-transparent to-black" />
-
-        {/* Corner marks */}
-        <div className="hidden sm:block absolute top-24 left-6 lg:left-10 font-display text-[10px] tracking-[0.4em] text-zinc-500 anim-fade" style={{ animationDelay: "1.6s" }}>EST · 2025</div>
-        <div className="hidden sm:block absolute top-24 right-6 lg:right-10 font-display text-[10px] tracking-[0.4em] text-zinc-500 anim-fade" style={{ animationDelay: "1.6s" }}>BALIKPAPAN · KALTIM</div>
-
-        <div className="relative z-10 text-center px-6">
-          <div className="font-display text-[10px] sm:text-xs tracking-[0.5em] text-zinc-400 mb-6 anim-fade" style={{ animationDelay: "0.1s" }}>— MASTER BARBERSHOP —</div>
-
-          <h1 className="font-display font-bold leading-[0.85] tracking-tight text-white text-[15vw] sm:text-[12vw] md:text-[9rem] lg:text-[11rem] anim-rise" style={{ animationDelay: "0.3s" }}>
-            BARCLAY
-          </h1>
-          <div className="flex items-center justify-center gap-4 my-2 sm:my-4">
-            <span className="h-px w-12 sm:w-20 bg-zinc-600 anim-drawx" style={{ animationDelay: "1.0s" }} />
-            <span className="font-display text-xs sm:text-sm tracking-[0.6em] gold anim-fade" style={{ animationDelay: "1.15s" }}>DE</span>
-            <span className="h-px w-12 sm:w-20 bg-zinc-600 anim-drawx" style={{ animationDelay: "1.0s" }} />
-          </div>
-          <h2 className="font-display font-bold leading-[0.85] tracking-tight text-white text-[15vw] sm:text-[12vw] md:text-[9rem] lg:text-[11rem] anim-rise" style={{ animationDelay: "0.7s" }}>
-            BARBEIRO
-          </h2>
-
-          <p className="mt-8 sm:mt-10 font-body text-sm sm:text-base text-zinc-300 tracking-[0.3em] uppercase anim-fade" style={{ animationDelay: "1.4s" }}>
-            Precision <span className="gold">·</span> Style <span className="gold">·</span> Character
-          </p>
-
-          <a
-            href="#booking"
-            onClick={scrollTo("booking")}
-            className="btn-shine inline-block mt-10 font-display tracking-[0.4em] text-sm px-10 py-4 rounded-none border border-white text-white transition-colors duration-300 anim-fade"
-            style={{ animationDelay: "1.7s" }}
-          >
-            BOOK NOW
-          </a>
+      <section id="top" className="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-16 px-5 overflow-hidden">
+        <div className="flex items-center justify-between w-full max-w-6xl absolute top-20 left-1/2 -translate-x-1/2 px-5 lg:px-8 anim-fade" style={{ animationDelay: "1.4s" }}>
+          <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Est · 2025</span>
+          <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Balikpapan · Kaltim</span>
         </div>
 
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 text-zinc-500 anim-fade" style={{ animationDelay: "2s" }}>
-          <span className="font-display text-[10px] tracking-[0.4em]">SCROLL</span>
-          <span className="relative h-10 w-px bg-zinc-800 overflow-hidden scroll-cue" />
+        {/* Two portrait thumbnails (Di Bawah Pohon move) */}
+        <div className="flex items-end justify-center gap-3 mb-7 anim-fade" style={{ animationDelay: "0.1s" }}>
+          {[IMG.heroA, IMG.heroB].map((src, i) => (
+            <div key={i} className={`overflow-hidden border border-[#1A1714]/20 ${i === 0 ? "w-16 h-20" : "w-20 h-24"}`}>
+              <img src={src} alt="" aria-hidden="true" onError={(e)=>{e.currentTarget.style.display="none";}} className="w-full h-full object-cover grayscale" />
+            </div>
+          ))}
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 h-px hairline" />
+        <h1 className="font-display font-extrabold uppercase text-center leading-[0.82] tracking-[-0.03em] text-[12.5vw] sm:text-[12vw] md:text-[9rem] lg:text-[10.5rem] max-w-6xl px-2">
+          <span className="block anim-rise">Barclay</span>
+          <span className="block anim-rise" style={{ animationDelay: "0.15s" }}>
+            <span className="serif font-normal lowercase tracking-normal mr-2">de</span>Barbeiro
+          </span>
+        </h1>
+
+        <p className="mt-8 font-display text-xs sm:text-sm uppercase tracking-[0.35em] text-[#4A463E] anim-fade" style={{ animationDelay: "0.6s" }}>
+          Precision — Style — Character
+        </p>
+
+        <a href="#booking" onClick={scrollTo("booking")}
+           className="btn-inv rounded-full mt-9 font-display text-xs uppercase tracking-[0.25em] px-9 py-4 anim-fade" style={{ animationDelay: "0.8s" }}>
+          ( Book Your Chair )
+        </a>
+
+        <div className="absolute bottom-7 left-1/2 -translate-x-1/2 anim-fade" style={{ animationDelay: "1.4s" }}>
+          <span className="font-display text-[10px] tracking-[0.4em] uppercase text-[#6F6A5E]">Scroll ↓</span>
+        </div>
       </section>
 
       {/* ABOUT */}
-      <section id="about" className="bg-zinc-900 text-white py-24 lg:py-32 border-b border-zinc-800">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <section id="about" className="bg-[#E9E3D4] py-24 lg:py-32 border-y border-[#1A1714]/12">
+        <div className="max-w-7xl mx-auto px-5 lg:px-8 grid md:grid-cols-2 gap-12 lg:gap-16 items-center">
           <Reveal>
-            <div className="font-display text-xs tracking-[0.5em] gold mb-6">— 01 / ABOUT —</div>
-            <h3 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl leading-[0.95] mb-8">
-              A SHARPER<br />
-              <span className="text-zinc-500">VERSION</span><br />
-              OF YOU.
-            </h3>
-            <p className="text-zinc-300 leading-relaxed mb-5 text-base">
-              Bertempat di jantung kota Balikpapan, Barclay de Barbeiro adalah
-              ruang bagi pria yang menjunjung tinggi presisi, ketenangan, dan karakter.
-              Setiap potongan diperlakukan sebagai sebuah kerajinan — bukan sekadar layanan.
+            <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-6">( 01 — About )</div>
+            <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.92] tracking-[-0.03em]">
+              A Sharper<br /><span className="serif font-normal lowercase tracking-normal">version</span> of you.
+            </h2>
+            <p className="mt-8 text-[15px] leading-relaxed text-[#3A362E] max-w-md">
+              Bertempat di jantung kota <span className="serif">Balikpapan</span>, Barclay de Barbeiro
+              adalah ruang bagi pria yang menjunjung tinggi presisi, ketenangan, dan karakter.
+              Setiap potongan diperlakukan sebagai kerajinan — bukan sekadar layanan.
             </p>
-            <p className="text-zinc-400 leading-relaxed text-base">
-              Dengan barber bersertifikasi, peralatan presisi tinggi, dan suasana
-              yang sengaja dibuat tenang, kami percaya bahwa setiap kunjungan
-              adalah ritual — bukan rutinitas.
+            <p className="mt-4 text-[15px] leading-relaxed text-[#6F6A5E] max-w-md">
+              Barber bersertifikasi, peralatan presisi tinggi, dan suasana yang sengaja dibuat
+              tenang. Setiap kunjungan adalah <span className="serif">ritual</span> — bukan rutinitas.
             </p>
 
-            <div className="grid grid-cols-3 gap-6 mt-12 border-t border-zinc-800 pt-8">
-              <div>
-                <div className="font-display text-3xl font-bold">06</div>
-                <div className="text-[10px] tracking-[0.3em] text-zinc-500 mt-1 uppercase">Master Barbers</div>
-              </div>
-              <div>
-                <div className="font-display text-3xl font-bold">2.5K<span className="gold">+</span></div>
-                <div className="text-[10px] tracking-[0.3em] text-zinc-500 mt-1 uppercase">Cuts Delivered</div>
-              </div>
-              <div>
-                <div className="font-display text-3xl font-bold">5.0</div>
-                <div className="text-[10px] tracking-[0.3em] text-zinc-500 mt-1 uppercase">Avg Rating</div>
-              </div>
+            <div className="grid grid-cols-3 gap-5 mt-12 border-t border-[#1A1714]/15 pt-7">
+              {[["06","Master Barbers"],["2.5K+","Cuts Delivered"],["5.0","Avg Rating"]].map(([n,l]) => (
+                <div key={l}>
+                  <div className="font-display text-3xl font-extrabold tracking-tight">{n}</div>
+                  <div className="text-[10px] tracking-[0.2em] uppercase text-[#6F6A5E] mt-1">{l}</div>
+                </div>
+              ))}
             </div>
           </Reveal>
 
-          {/* Decorative image column */}
-          <Reveal delay={200} className="relative aspect-[4/5] border border-zinc-700 overflow-hidden group">
-            <img
-              src={IMG.about}
-              alt="Barber Barclay de Barbeiro sedang melakukan fade presisi"
-              onError={(e) => { e.currentTarget.style.display = "none"; }}
-              className="absolute inset-0 w-full h-full object-cover grayscale transition-transform duration-[1.2s] ease-out group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/10" />
-            <div className="absolute inset-0 vstripe opacity-20" />
-
-            <div className="absolute top-4 left-4 font-display text-[10px] tracking-[0.4em] text-zinc-300">— BDB —</div>
-            <div className="absolute top-4 right-4 font-display text-[10px] tracking-[0.4em] text-zinc-300">EST · 2025</div>
-
-            <div className="absolute bottom-0 left-0 right-0 p-6">
-              <div className="font-display font-bold text-4xl sm:text-5xl tracking-tight leading-none">
-                THE <span className="gold">CRAFT</span>
-              </div>
-              <div className="font-display tracking-[0.4em] text-[10px] text-zinc-300 mt-3">
-                MASTER BARBER · BALIKPAPAN
-              </div>
+          <Reveal delay={150} className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20">
+            <img src={IMG.about} alt="Suasana Barclay de Barbeiro" onError={(e)=>{e.currentTarget.style.display="none";}}
+                 className="absolute inset-0 w-full h-full object-cover grayscale" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1714]/55 via-transparent to-transparent" />
+            <div className="absolute bottom-5 left-5 right-5 text-[#F3EEE3]">
+              <div className="font-display font-extrabold uppercase text-3xl leading-none tracking-tight">The <span className="serif font-normal lowercase">craft</span></div>
+              <div className="font-display text-[10px] tracking-[0.3em] uppercase mt-2 opacity-80">Master Barber · Balikpapan</div>
             </div>
-
-            {/* Corner crosses */}
-            <span className="absolute top-2 left-2 w-3 h-3 border-t border-l border-zinc-500" />
-            <span className="absolute top-2 right-2 w-3 h-3 border-t border-r border-zinc-500" />
-            <span className="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-zinc-500" />
-            <span className="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-zinc-500" />
           </Reveal>
         </div>
       </section>
 
-      {/* OUR BARBERS */}
-      <section id="barbers" className="bg-black py-24 lg:py-32 border-b border-zinc-900">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10">
-          <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between mb-16 gap-6">
+      {/* BARBERS */}
+      <section id="barbers" className="py-24 lg:py-32">
+        <div className="max-w-7xl mx-auto px-5 lg:px-8">
+          <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-14">
             <div>
-              <div className="font-display text-xs tracking-[0.5em] gold mb-4">— 02 / THE TEAM —</div>
-              <h3 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl leading-[0.95]">
-                OUR BARBERS
-              </h3>
+              <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 02 — The Team )</div>
+              <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+                Our <span className="serif font-normal lowercase tracking-normal">barbers</span>
+              </h2>
             </div>
-            <p className="text-zinc-400 max-w-sm leading-relaxed">
-              Setiap nama di bawah ini adalah seorang craftsman. Pilih pasangan ahlimu.
+            <p className="text-[15px] text-[#6F6A5E] max-w-xs leading-relaxed">
+              Setiap nama di bawah ini adalah seorang <span className="serif">craftsman</span>. Pilih pasangan ahlimu.
             </p>
           </Reveal>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-zinc-800 border border-zinc-800">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
             {BARBERS.map((b, idx) => (
-              <Reveal
-                as="article"
-                key={b.id}
-                delay={idx * 90}
-                className="barber-card group bg-zinc-900 hover:bg-black p-8 lg:p-10 relative"
-              >
-                <div className="absolute top-4 right-4 font-display text-[10px] tracking-[0.3em] text-zinc-600">
-                  /{String(idx + 1).padStart(2, "0")}
+              <Reveal as="article" key={b.id} delay={(idx % 3) * 100} className="card group">
+                <div className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20 mb-4 bg-[#E9E3D4]">
+                  <span className="absolute inset-0 flex items-center justify-center font-display font-extrabold text-5xl text-[#1A1714]/25">{b.id}</span>
+                  <img src={b.img} alt={`Barber ${b.name}`} loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}
+                       className="absolute inset-0 w-full h-full object-cover grayscale" />
+                  <span className="absolute top-3 left-3 font-display text-[10px] tracking-[0.25em] uppercase text-[#F3EEE3] mix-blend-difference">/{String(idx+1).padStart(2,"0")}</span>
                 </div>
 
-                <div className="avatar relative w-24 h-24 rounded-full overflow-hidden mb-6 bg-white text-black flex items-center justify-center ring-1 ring-zinc-700 group-hover:ring-2 group-hover:ring-[#c9a96e]">
-                  <span className="font-display text-3xl font-bold">{b.id}</span>
-                  <img
-                    src={b.img}
-                    alt={`Barber ${b.name}`}
-                    loading="lazy"
-                    onError={(e) => { e.currentTarget.style.display = "none"; }}
-                    className="absolute inset-0 w-full h-full object-cover grayscale"
-                  />
+                <div className="flex items-baseline justify-between border-b border-[#1A1714]/15 pb-2">
+                  <h3 className="font-display font-extrabold uppercase text-2xl tracking-tight">{b.name}</h3>
+                  <span className="font-display text-[10px] tracking-[0.25em] uppercase text-[#6F6A5E]">Master</span>
                 </div>
 
-                <h4 className="font-display font-bold text-3xl tracking-wide mb-1">{b.name}</h4>
-                <div className="font-display text-[10px] tracking-[0.4em] text-zinc-500 mb-6">MASTER BARBER</div>
-
-                <div className="border-t border-zinc-800 pt-4 space-y-2">
+                <div className="mt-3 space-y-1.5">
                   {b.services.map((s) => (
                     <div key={s.label} className="flex items-baseline justify-between text-sm">
-                      <span className="text-zinc-300">{s.label}</span>
-                      <span className="font-display tracking-wider text-white">{formatIDR(s.price)}</span>
+                      <span className="text-[#3A362E]">{s.label}</span>
+                      <span className="font-display font-semibold tracking-tight">{formatIDR(s.price)}</span>
                     </div>
                   ))}
                 </div>
@@ -395,17 +284,13 @@ export default function App() {
                   onClick={() => {
                     setForm((p) => {
                       const nb = BARBERS.find((x) => x.id === b.id) ?? b;
-                      return {
-                        ...p,
-                        barber: b.id,
-                        layanan: `${nb.services[0].label} - ${formatIDR(nb.services[0].price)}`,
-                      };
+                      return { ...p, barber: b.id, layanan: `${nb.services[0].label} - ${formatIDR(nb.services[0].price)}` };
                     });
                     document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
                   }}
-                  className="mt-6 font-display text-xs tracking-[0.3em] text-zinc-400 hover:text-white transition-colors"
+                  className="mt-4 font-display text-[11px] tracking-[0.2em] uppercase text-[#1A1714] ulink"
                 >
-                  BOOK WITH {b.id} <span className="arrow">→</span>
+                  Book with {b.id} <span className="arrow">→</span>
                 </button>
               </Reveal>
             ))}
@@ -413,165 +298,88 @@ export default function App() {
         </div>
       </section>
 
-      {/* SERVICES & PRICING */}
-      <section id="services" className="bg-zinc-900 text-white py-24 lg:py-32 border-b border-zinc-800">
-        <div className="max-w-5xl mx-auto px-6 lg:px-10">
-          <Reveal className="text-center mb-16">
-            <div className="font-display text-xs tracking-[0.5em] gold mb-4">— 03 / SERVICES —</div>
-            <h3 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl leading-[0.95]">
-              THE MENU
-            </h3>
-            <p className="text-zinc-400 mt-6 max-w-md mx-auto">
-              Dua layanan inti. Dirancang untuk pria yang tahu apa yang dia inginkan.
-            </p>
+      {/* SERVICES */}
+      <section id="services" className="bg-[#E9E3D4] py-24 lg:py-32 border-y border-[#1A1714]/12">
+        <div className="max-w-5xl mx-auto px-5 lg:px-8">
+          <Reveal className="text-center mb-14">
+            <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 03 — Price List )</div>
+            <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+              The <span className="serif font-normal lowercase tracking-normal">menu</span>
+            </h2>
           </Reveal>
 
-          <div className="border-y border-zinc-700 divide-y divide-zinc-800">
+          <div className="border-t border-[#1A1714]/20">
             {[
-              {
-                code: "01",
-                title: "ONLY CUT",
-                desc: "Konsultasi gaya, potongan presisi, dan finishing.",
-                price: "Mulai dari Rp 70.000",
-              },
-              {
-                code: "02",
-                title: "FULL SERVICES",
-                desc: "Cut, hair wash, hot towel, styling — perawatan lengkap.",
-                price: "Mulai dari Rp 70.000",
-              },
+              { code: "01", title: "Only Cut",      tag: "cut + styling",                 price: "Mulai Rp 70.000" },
+              { code: "02", title: "Full Services", tag: "cut + wash + hot towel + style", price: "Mulai Rp 70.000" },
             ].map((s, idx) => (
-              <Reveal
-                key={s.title}
-                delay={idx * 120}
-                className="service-row flex flex-col sm:flex-row sm:items-center justify-between gap-4 py-8 sm:py-10 group hover:bg-black/40 transition-colors duration-300 px-4"
-              >
-                <div className="flex items-center gap-6 sm:gap-10">
-                  <div className="font-display text-zinc-600 text-2xl">/{s.code}</div>
-                  <div>
-                    <h4 className="font-display font-bold text-3xl sm:text-4xl tracking-wide">{s.title}</h4>
-                    <p className="text-zinc-400 text-sm mt-2 max-w-md">{s.desc}</p>
-                  </div>
+              <Reveal key={s.title} delay={idx * 120}
+                className="row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-7 sm:py-9 border-b border-[#1A1714]/20">
+                <div className="flex items-baseline gap-5 sm:gap-8">
+                  <span className="font-display text-sm text-[#9A9486]">/{s.code}</span>
+                  <h3 className="font-display font-extrabold uppercase text-3xl sm:text-4xl tracking-[-0.02em]">{s.title}</h3>
+                  <span className="serif text-lg sm:text-xl text-[#6F6A5E] hidden sm:inline">( {s.tag} )</span>
                 </div>
-                <div className="font-display text-lg sm:text-xl tracking-wider gold whitespace-nowrap pl-12 sm:pl-0">
-                  {s.price}
-                </div>
+                <span className="font-display font-semibold text-base sm:text-lg tracking-tight pl-13 sm:pl-0 whitespace-nowrap">{s.price}</span>
               </Reveal>
             ))}
           </div>
-
-          <div className="mt-10 text-center text-xs tracking-[0.3em] uppercase text-zinc-500">
+          <p className="mt-8 text-center text-[11px] tracking-[0.25em] uppercase text-[#6F6A5E]">
             Harga dapat berbeda tergantung barber yang dipilih
-          </div>
+          </p>
         </div>
       </section>
 
       {/* BOOKING */}
-      <section id="booking" className="bg-black py-24 lg:py-32 border-b border-zinc-900">
-        <div className="max-w-3xl mx-auto px-6 lg:px-10">
-          <Reveal className="text-center mb-14">
-            <div className="font-display text-xs tracking-[0.5em] gold mb-4">— 04 / RESERVATION —</div>
-            <h3 className="font-display font-bold text-5xl sm:text-6xl lg:text-7xl leading-[0.95]">
-              BOOK YOUR CHAIR
-            </h3>
-            <p className="text-zinc-400 mt-6">
-              Isi formulir di bawah. Konfirmasi akan dilakukan via WhatsApp.
-            </p>
+      <section id="booking" className="py-24 lg:py-32">
+        <div className="max-w-3xl mx-auto px-5 lg:px-8">
+          <Reveal className="text-center mb-12">
+            <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 04 — Reservation )</div>
+            <h2 className="font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
+              Book <span className="serif font-normal lowercase tracking-normal">your</span> chair
+            </h2>
+            <p className="mt-6 text-[15px] text-[#6F6A5E]">Isi formulir di bawah. Konfirmasi dilakukan via WhatsApp.</p>
           </Reveal>
 
-          <Reveal as="form" delay={150} onSubmit={handleSubmit} className="border border-zinc-800 p-6 sm:p-10 bg-zinc-950 space-y-6">
+          <Reveal as="form" delay={120} onSubmit={handleSubmit} className="border border-[#1A1714]/25 p-6 sm:p-10 bg-[#F8F4EA] space-y-6">
             <Field label="Nama Pelanggan" htmlFor="nama">
-              <input
-                id="nama"
-                name="nama"
-                type="text"
-                required
-                value={form.nama}
-                onChange={handleChange}
-                placeholder="Nama lengkap Anda"
-                className="w-full bg-zinc-900 border border-zinc-600 text-white px-4 py-3 rounded-none focus:outline-none focus:border-[#c9a96e] placeholder-zinc-600"
-              />
+              <input id="nama" name="nama" type="text" required value={form.nama} onChange={handleChange}
+                placeholder="Nama lengkap Anda" className={inputCls} />
             </Field>
-
             <Field label="Nomor WhatsApp" htmlFor="wa">
-              <input
-                id="wa"
-                name="wa"
-                type="tel"
-                required
-                value={form.wa}
-                onChange={handleChange}
-                placeholder="08xx-xxxx-xxxx"
-                className="w-full bg-zinc-900 border border-zinc-600 text-white px-4 py-3 rounded-none focus:outline-none focus:border-[#c9a96e] placeholder-zinc-600"
-              />
+              <input id="wa" name="wa" type="tel" required value={form.wa} onChange={handleChange}
+                placeholder="08xx-xxxx-xxxx" className={inputCls} />
             </Field>
 
             <div className="grid sm:grid-cols-2 gap-6">
               <Field label="Pilih Barber" htmlFor="barber">
-                <select
-                  id="barber"
-                  name="barber"
-                  value={form.barber}
-                  onChange={handleChange}
-                  className="w-full bg-zinc-900 border border-zinc-600 text-white px-4 py-3 rounded-none focus:outline-none focus:border-[#c9a96e] appearance-none"
-                >
-                  {BARBERS.map((b) => (
-                    <option key={b.id} value={b.id}>{b.name}</option>
-                  ))}
+                <select id="barber" name="barber" value={form.barber} onChange={handleChange} className={selectCls}>
+                  {BARBERS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
               </Field>
-
               <Field label="Pilih Layanan" htmlFor="layanan">
-                <select
-                  id="layanan"
-                  name="layanan"
-                  value={form.layanan || layananOptions[0]}
-                  onChange={handleChange}
-                  className="w-full bg-zinc-900 border border-zinc-600 text-white px-4 py-3 rounded-none focus:outline-none focus:border-[#c9a96e] appearance-none"
-                >
-                  {layananOptions.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
+                <select id="layanan" name="layanan" value={form.layanan || layananOptions[0]} onChange={handleChange} className={selectCls}>
+                  {layananOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
                 </select>
               </Field>
             </div>
 
             <div className="grid sm:grid-cols-2 gap-6">
               <Field label="Tanggal" htmlFor="tanggal">
-                <input
-                  id="tanggal"
-                  name="tanggal"
-                  type="date"
-                  required
-                  value={form.tanggal}
-                  onChange={handleChange}
-                  className="w-full bg-zinc-900 border border-zinc-600 text-white px-4 py-3 rounded-none focus:outline-none focus:border-[#c9a96e] [color-scheme:dark]"
-                />
+                <input id="tanggal" name="tanggal" type="date" required value={form.tanggal} onChange={handleChange}
+                  className={`${inputCls} [color-scheme:light]`} />
               </Field>
-
               <Field label="Jam" htmlFor="jam">
-                <select
-                  id="jam"
-                  name="jam"
-                  value={form.jam}
-                  onChange={handleChange}
-                  className="w-full bg-zinc-900 border border-zinc-600 text-white px-4 py-3 rounded-none focus:outline-none focus:border-[#c9a96e] appearance-none"
-                >
-                  {TIME_SLOTS.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
+                <select id="jam" name="jam" value={form.jam} onChange={handleChange} className={selectCls}>
+                  {TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </Field>
             </div>
 
-            <button
-              type="submit"
-              className="w-full mt-4 font-display tracking-[0.4em] text-sm py-4 border border-white bg-white text-black hover:bg-transparent hover:text-white transition-colors duration-300"
-            >
-              KIRIM VIA WHATSAPP →
+            <button type="submit" className="btn-inv rounded-full w-full mt-2 font-display text-xs uppercase tracking-[0.25em] py-4">
+              ( Kirim via WhatsApp → )
             </button>
-
-            <p className="text-[11px] text-zinc-600 text-center tracking-wider">
+            <p className="text-[11px] text-[#9A9486] text-center tracking-wide">
               Dengan mengirim, Anda akan diarahkan ke WhatsApp untuk konfirmasi.
             </p>
           </Reveal>
@@ -579,49 +387,48 @@ export default function App() {
       </section>
 
       {/* FOOTER */}
-      <footer className="bg-zinc-950 text-zinc-400 py-16">
-        <div className="max-w-7xl mx-auto px-6 lg:px-10 text-center space-y-6">
-          <div className="font-display text-2xl sm:text-3xl font-bold tracking-[0.3em] text-white">
-            BARCLAY <span className="gold">·</span> DE BARBEIRO
+      <footer className="bg-[#1A1714] text-[#C9C1AE] pt-16 pb-10 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-5 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-8 pb-12 border-b border-[#F3EEE3]/15">
+            <div className="space-y-4">
+              <span className="inline-block border border-[#F3EEE3]/40 px-2 py-1 font-display font-extrabold text-[11px] tracking-[0.18em] uppercase text-[#F3EEE3] leading-tight">
+                Barclay de<br />Barbeiro
+              </span>
+              <p className="text-[13px] leading-relaxed max-w-xs text-[#9A9486]">
+                Master barbershop di Balikpapan, Kalimantan Timur. Precision, style, character.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 font-display text-[11px] tracking-[0.2em] uppercase">
+              <a href={MAPS_URL} target="_blank" rel="noreferrer" className="ulink inline-flex items-center gap-2 w-fit text-[#F3EEE3]">
+                <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
+                Lihat di Google Maps
+              </a>
+              <a href="https://instagram.com/barclaydebarbeiro" target="_blank" rel="noreferrer" className="ulink w-fit">
+                Instagram · @barclaydebarbeiro
+              </a>
+              <a href="#booking" onClick={scrollTo("booking")} className="ulink w-fit">( Book Now )</a>
+            </div>
           </div>
 
-          <div className="flex items-center justify-center gap-3">
-            <span className="h-px w-12 bg-zinc-700" />
-            <span className="font-display text-[10px] tracking-[0.4em]">BALIKPAPAN, KALIMANTAN TIMUR</span>
-            <span className="h-px w-12 bg-zinc-700" />
+          <div className="font-display font-extrabold uppercase tracking-[-0.03em] leading-[0.8] text-[#F3EEE3] text-[19vw] lg:text-[15rem] mt-10 select-none">
+            Barbeiro
           </div>
 
-          <a
-            href={MAPS_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="group inline-flex items-center gap-2 font-display text-xs tracking-[0.35em] text-zinc-300 hover:text-white transition-colors"
-          >
-            <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current group-hover:text-[#c9a96e] transition-colors" aria-hidden="true">
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
-            </svg>
-            LIHAT DI GOOGLE MAPS
-          </a>
-
-          <div className="font-display text-[11px] tracking-[0.3em] text-zinc-500">
-            <a
-              href="https://instagram.com/barclaydebarbeiro"
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-white transition-colors"
-            >
-              INSTAGRAM · @barclaydebarbeiro
-            </a>
-          </div>
-
-          <div className="pt-8 border-t border-zinc-900 text-[11px] tracking-[0.3em] uppercase text-zinc-600">
-            © 2025 Barclay De Barbeiro — All Rights Reserved
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-8 text-[10px] tracking-[0.25em] uppercase text-[#9A9486]">
+            <span>© 2025 Barclay de Barbeiro Barber & Shop</span>
+            <span>All Rights Reserved</span>
           </div>
         </div>
       </footer>
     </div>
   );
 }
+
+const inputCls =
+  "w-full bg-transparent border border-[#1A1714]/30 text-[#1A1714] px-4 py-3 rounded-none focus:outline-none focus:border-[#B4532B] placeholder-[#9A9486]";
+const selectCls =
+  "w-full bg-transparent border border-[#1A1714]/30 text-[#1A1714] px-4 py-3 rounded-none focus:outline-none focus:border-[#B4532B] appearance-none";
 
 function useInView(options = { threshold: 0.15, rootMargin: "0px 0px -8% 0px" }) {
   const ref = useRef(null);
@@ -630,10 +437,7 @@ function useInView(options = { threshold: 0.15, rootMargin: "0px 0px -8% 0px" })
     const el = ref.current;
     if (!el || inView) return;
     const obs = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setInView(true);
-        obs.disconnect();
-      }
+      if (entry.isIntersecting) { setInView(true); obs.disconnect(); }
     }, options);
     obs.observe(el);
     return () => obs.disconnect();
@@ -644,12 +448,7 @@ function useInView(options = { threshold: 0.15, rootMargin: "0px 0px -8% 0px" })
 function Reveal({ as: Tag = "div", delay = 0, className = "", children, ...props }) {
   const [ref, inView] = useInView();
   return (
-    <Tag
-      ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`reveal ${inView ? "in-view" : ""} ${className}`}
-      {...props}
-    >
+    <Tag ref={ref} style={{ transitionDelay: `${delay}ms` }} className={`reveal ${inView ? "in-view" : ""} ${className}`} {...props}>
       {children}
     </Tag>
   );
@@ -658,9 +457,7 @@ function Reveal({ as: Tag = "div", delay = 0, className = "", children, ...props
 function Field({ label, htmlFor, children }) {
   return (
     <label htmlFor={htmlFor} className="block">
-      <span className="block font-display text-[10px] tracking-[0.4em] text-zinc-400 mb-2 uppercase">
-        {label}
-      </span>
+      <span className="block font-display text-[10px] tracking-[0.3em] text-[#6F6A5E] mb-2 uppercase">{label}</span>
       {children}
     </label>
   );
