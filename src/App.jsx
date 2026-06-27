@@ -1,4 +1,10 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+import { useGSAP } from "@gsap/react";
+
+gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 // Grayscale Unsplash imagery (desaturated server-side + CSS for the editorial look)
 const ux = (id, w = 600) =>
@@ -39,6 +45,57 @@ const formatIDR = (n) =>
 
 export default function App() {
   const [navOpen, setNavOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useGSAP(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // 1) Hero headline — letter-by-letter (SplitText)
+    const h1 = rootRef.current.querySelector("#top h1");
+    const runHero = () => {
+      const split = new SplitText(h1, { type: "chars" });
+      gsap.set(split.chars, { display: "inline-block" });
+      gsap.from(split.chars, {
+        yPercent: 120,
+        opacity: 0,
+        ease: "power4.out",
+        duration: 1,
+        stagger: 0.03,
+        delay: 0.1,
+      });
+    };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(runHero);
+    else runHero();
+
+    // 2) Parallax — About image drifts within its frame on scroll
+    const aboutImg = rootRef.current.querySelector("#about [data-parallax]");
+    if (aboutImg) {
+      gsap.fromTo(aboutImg, { yPercent: -12 }, {
+        yPercent: 12, ease: "none",
+        scrollTrigger: { trigger: "#about", start: "top bottom", end: "bottom top", scrub: true },
+      });
+    }
+
+    // 3) Footer wordmark drifts horizontally on scroll
+    const word = rootRef.current.querySelector("[data-marquee-word]");
+    if (word) {
+      gsap.fromTo(word, { xPercent: 6 }, {
+        xPercent: -6, ease: "none",
+        scrollTrigger: { trigger: word, start: "top bottom", end: "bottom top", scrub: true },
+      });
+    }
+
+    // 4) Pin the Services section and scrub-reveal the price rows
+    const rows = gsap.utils.toArray("#services .row");
+    if (rows.length) {
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: "#services", start: "top top", end: "+=70%", pin: true, scrub: 0.6 },
+      });
+      tl.from(rows, { xPercent: -6, opacity: 0, stagger: 0.5, ease: "power2.out" });
+    }
+
+    ScrollTrigger.refresh();
+  }, { scope: rootRef });
 
   const [form, setForm] = useState({
     nama: "",
@@ -87,7 +144,7 @@ export default function App() {
   };
 
   return (
-    <div className="font-body bg-[#F3EEE3] text-[#1A1714] antialiased selection:bg-[#1A1714] selection:text-[#F3EEE3]">
+    <div ref={rootRef} className="font-body bg-[#F3EEE3] text-[#1A1714] antialiased selection:bg-[#1A1714] selection:text-[#F3EEE3]">
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500;1,700&family=Instrument+Serif:ital@0;1&display=swap');
         html { scroll-behavior: smooth; }
@@ -227,8 +284,8 @@ export default function App() {
         </div>
 
         <h1 className="font-display font-extrabold uppercase text-center leading-[0.82] tracking-[-0.03em] text-[12.5vw] sm:text-[12vw] md:text-[9rem] lg:text-[10.5rem] max-w-6xl px-2">
-          <span className="block anim-rise">Barclay</span>
-          <span className="block anim-rise" style={{ animationDelay: "0.15s" }}>
+          <span className="block">Barclay</span>
+          <span className="block">
             <span className="serif font-normal lowercase tracking-normal mr-2">de</span>Barbeiro
           </span>
         </h1>
@@ -280,8 +337,8 @@ export default function App() {
           </Reveal>
 
           <Reveal delay={150} className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20">
-            <img src={IMG.about} alt="Suasana Barclay de Barbeiro" onError={(e)=>{e.currentTarget.style.display="none";}}
-                 className="absolute inset-0 w-full h-full object-cover grayscale" />
+            <img src={IMG.about} alt="Suasana Barclay de Barbeiro" data-parallax onError={(e)=>{e.currentTarget.style.display="none";}}
+                 className="absolute inset-x-0 -top-[14%] w-full h-[128%] object-cover grayscale will-change-transform" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1A1714]/55 via-transparent to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 text-[#F3EEE3]">
               <div className="font-display font-extrabold uppercase text-3xl leading-none tracking-tight">The <span className="serif font-normal lowercase">craft</span></div>
@@ -384,8 +441,8 @@ export default function App() {
             {[
               { code: "01", title: "Only Cut",      tag: "cut + styling",                 price: "From Rp 70.000" },
               { code: "02", title: "Full Services", tag: "cut + wash + hot towel + style", price: "From Rp 70.000" },
-            ].map((s, idx) => (
-              <Reveal key={s.title} delay={idx * 120}
+            ].map((s) => (
+              <div key={s.title}
                 className="row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-7 sm:py-9 border-b border-[#1A1714]/20">
                 <div className="flex items-baseline gap-5 sm:gap-8">
                   <span className="font-display text-sm text-[#9A9486]">/{s.code}</span>
@@ -393,7 +450,7 @@ export default function App() {
                   <span className="serif text-lg sm:text-xl text-[#6F6A5E] hidden sm:inline">( {s.tag} )</span>
                 </div>
                 <span className="font-display font-semibold text-base sm:text-lg tracking-tight pl-13 sm:pl-0 whitespace-nowrap">{s.price}</span>
-              </Reveal>
+              </div>
             ))}
           </div>
           <p className="mt-8 text-center text-[11px] tracking-[0.25em] uppercase text-[#6F6A5E]">
@@ -534,7 +591,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="font-display font-extrabold uppercase tracking-[-0.03em] leading-[0.8] text-[#F3EEE3] text-[19vw] lg:text-[15rem] mt-10 select-none">
+          <div data-marquee-word className="font-display font-extrabold uppercase tracking-[-0.03em] leading-[0.8] text-[#F3EEE3] text-[19vw] lg:text-[15rem] mt-10 select-none will-change-transform">
             Barbeiro
           </div>
 
