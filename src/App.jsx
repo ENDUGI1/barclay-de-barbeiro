@@ -47,33 +47,26 @@ export default function App() {
   const [navOpen, setNavOpen] = useState(false);
   const rootRef = useRef(null);
 
-  useGSAP(() => {
+  useGSAP((context, contextSafe) => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // 1) Hero headline — letter-by-letter (SplitText)
-    const h1 = rootRef.current.querySelector("#top h1");
-    const runHero = () => {
-      const split = new SplitText(h1, { type: "chars" });
-      gsap.set(split.chars, { display: "inline-block" });
-      gsap.from(split.chars, {
-        yPercent: 120,
-        opacity: 0,
-        ease: "power4.out",
-        duration: 1,
-        stagger: 0.03,
-        delay: 0.1,
-      });
-    };
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(runHero);
-    else runHero();
+    // ScrollTriggers are created top-to-bottom (page order) so refresh + pin spacing compute correctly.
 
-    // 2) Parallax — About image drifts within its frame on scroll
+    // 1) Parallax — About image drifts within its frame on scroll
     const aboutImg = rootRef.current.querySelector("#about [data-parallax]");
     if (aboutImg) {
       gsap.fromTo(aboutImg, { yPercent: -12 }, {
         yPercent: 12, ease: "none",
         scrollTrigger: { trigger: "#about", start: "top bottom", end: "bottom top", scrub: true },
       });
+    }
+
+    // 2) Pin Services and scrub-reveal the price rows (animate children, never the pinned element)
+    const rows = gsap.utils.toArray(rootRef.current.querySelectorAll("#services .row"));
+    if (rows.length) {
+      gsap.timeline({
+        scrollTrigger: { trigger: "#services", start: "top top", end: "+=70%", pin: true, scrub: 0.6 },
+      }).from(rows, { xPercent: -6, opacity: 0, stagger: 0.5, ease: "power2.out" });
     }
 
     // 3) Footer wordmark drifts horizontally on scroll
@@ -85,16 +78,20 @@ export default function App() {
       });
     }
 
-    // 4) Pin the Services section and scrub-reveal the price rows
-    const rows = gsap.utils.toArray("#services .row");
-    if (rows.length) {
-      const tl = gsap.timeline({
-        scrollTrigger: { trigger: "#services", start: "top top", end: "+=70%", pin: true, scrub: 0.6 },
+    // 4) Hero headline — letter-by-letter (SplitText). Runs after fonts load so glyph widths are final.
+    //    contextSafe so the split + tween are tracked by useGSAP and reverted on cleanup; then refresh
+    //    ScrollTrigger since the split changes the hero's layout.
+    const h1 = rootRef.current.querySelector("#top h1");
+    const runHero = contextSafe(() => {
+      const split = new SplitText(h1, { type: "chars" });
+      gsap.set(split.chars, { display: "inline-block" });
+      gsap.from(split.chars, {
+        yPercent: 120, opacity: 0, ease: "power4.out", duration: 1, stagger: 0.03, delay: 0.1,
       });
-      tl.from(rows, { xPercent: -6, opacity: 0, stagger: 0.5, ease: "power2.out" });
-    }
-
-    ScrollTrigger.refresh();
+      ScrollTrigger.refresh();
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(runHero);
+    else runHero();
   }, { scope: rootRef });
 
   const [form, setForm] = useState({
