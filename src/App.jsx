@@ -210,7 +210,8 @@ export default function App() {
       </nav>
 
       {/* HERO */}
-      <section id="top" className="relative min-h-screen flex flex-col items-center justify-center pt-24 pb-16 px-5 overflow-hidden">
+      <section id="top" className="relative isolate min-h-screen flex flex-col items-center justify-center pt-24 pb-16 px-5 overflow-hidden bg-[#F3EEE3]">
+        <FlowLines />
         <div className="flex items-center justify-between w-full max-w-6xl absolute top-20 left-1/2 -translate-x-1/2 px-5 lg:px-8 anim-fade" style={{ animationDelay: "1.4s" }}>
           <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Est · 2025</span>
           <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Balikpapan · Indonesia</span>
@@ -627,6 +628,67 @@ function CustomCursor() {
       <span>{label}</span>
     </div>
   );
+}
+
+/* Flowing topographic contour lines (hero background canvas) */
+function FlowLines() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const cv = ref.current;
+    if (!cv) return;
+    const ctx = cv.getContext("2d");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fine = window.matchMedia("(pointer:fine)").matches;
+    let w = 0, h = 0, dpr = 1, raf = 0;
+    const m = { x: 0, y: 0, active: false };
+    const onMove = (e) => {
+      const r = cv.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      m.x = x; m.y = y; m.active = x >= 0 && x <= r.width && y >= 0 && y <= r.height;
+    };
+    const resize = () => {
+      const r = cv.getBoundingClientRect();
+      if (!r.width) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = r.width; h = r.height;
+      cv.width = w * dpr; cv.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const draw = (t) => {
+      ctx.clearRect(0, 0, w, h);
+      const lines = w < 640 ? 9 : 14;
+      const step = w < 640 ? 12 : 8;
+      for (let l = 0; l < lines; l++) {
+        const baseY = (h * (l + 0.5)) / lines;
+        const amp = h * 0.05 + (l % 3) * h * 0.02;
+        const ph = l * 0.6;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += step) {
+          let y = baseY + Math.sin(x * 0.004 + t * 0.0009 + ph) * amp + Math.sin(x * 0.0016 - t * 0.0006) * amp * 0.5;
+          if (fine && m.active) {
+            const dx = x - m.x, dy = baseY - m.y, d = Math.hypot(dx, dy);
+            if (d < 150) y += (baseY - m.y) * (1 - d / 150) * 0.45;
+          }
+          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = "rgba(26,23,20," + (0.05 + l * 0.012) + ")";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    };
+    const loop = (t) => { draw(t); raf = requestAnimationFrame(loop); };
+    resize();
+    if (reduce) draw(0);
+    else raf = requestAnimationFrame(loop);
+    if (fine) window.addEventListener("pointermove", onMove);
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+  return <canvas ref={ref} aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none -z-10" />;
 }
 
 /* Infinite marquee band */
