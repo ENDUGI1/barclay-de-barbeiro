@@ -3,7 +3,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
-import Avatar from "./Avatar.jsx";
 import {
   WA_NUMBER, WA_DISPLAY, IG_URL, MAPS_URL, BARBERS, SERVICES, ANY, ANY_LABEL,
   HOURS_ROWS, formatIDR, servicesFor, slotsFor, openStatus, shopNow,
@@ -13,12 +12,12 @@ gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
 // The shop's own photos, from @barclay.barbeiro. Customers' faces are cropped out or blurred.
 const GALLERY = [
-  { src: "/shop/cape.webp", wide: true, caption: "The cape", alt: "Pinstripe barber cape embroidered with the Barclay de Barbeiro name" },
-  { src: "/shop/scissor-over-comb.webp", caption: "Scissor over comb", alt: "Barber blending a low fade with scissors over a brush" },
-  { src: "/shop/tools.webp", caption: "The tools", alt: "Barber case with a white clipper on its stand and a hair dryer" },
-  { src: "/shop/fade-detail.webp", caption: "Clean taper", alt: "Close-up of a clean taper around the ear, top section clipped up" },
-  { src: "/shop/sticker.webp", caption: "The mark", alt: "Barclay de Barbeiro sticker on rough concrete" },
-  { src: "/shop/chair.webp", caption: "The chair", alt: "Classic leather barber chair with the team standing around it" },
+  { src: "/shop/cape.webp", wide: true, alt: "Pinstripe barber cape embroidered with the Barclay de Barbeiro name" },
+  { src: "/shop/scissor-over-comb.webp", alt: "Barber blending a low fade with scissors over a brush" },
+  { src: "/shop/tools.webp", alt: "Barber case with a white clipper on its stand and a hair dryer" },
+  { src: "/shop/fade-detail.webp", alt: "Close-up of a clean taper around the ear, top section clipped up" },
+  { src: "/shop/sticker.webp", alt: "Barclay de Barbeiro sticker on rough concrete" },
+  { src: "/shop/chair.webp", alt: "Classic leather barber chair with the team standing around it" },
 ];
 
 export default function App() {
@@ -101,8 +100,6 @@ export default function App() {
     window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
   };
 
-  useAvatarEyes(rootRef);
-
   const scrollTo = (id) => (e) => {
     e.preventDefault();
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -144,47 +141,25 @@ export default function App() {
         .btn-inv::before { content:''; position:absolute; inset:0; background:#B4532B; transform:translateY(101%); transition:transform .45s cubic-bezier(0.65,0,0.35,1); z-index:-1; }
         .btn-inv:hover::before { transform:translateY(0); }
 
-        /* Cards */
-        .card { transition: transform .5s cubic-bezier(0.16,1,0.3,1); }
-        .card:hover { transform: translateY(-5px); }
-        .card img { transition: transform .8s cubic-bezier(0.16,1,0.3,1); }
-        .card:hover img { transform: scale(1.05); }
+        /* Rows */
         .row { transition: background-color .3s ease, padding-left .4s cubic-bezier(0.65,0,0.35,1); }
         .row:hover { background:#EDE7D8; padding-left: 1.25rem; }
         .arrow { display:inline-block; transition: transform .4s cubic-bezier(0.65,0,0.35,1); }
         .group:hover .arrow { transform: translateX(6px); }
 
-        /* Avatars */
-        .av { display:block; width:100%; height:100%; overflow:visible; }
-        .av-pupil { transform: translate(calc(var(--ex,0) * 1px), calc(var(--ey,0) * 1px)); transition: transform .18s ease-out; }
-        .av-head { transform-origin: 200px 330px; transition: transform .6s cubic-bezier(.34,1.56,.64,1); }
-        .av-brows { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
-        .av-eyes { transform-origin: 200px 214px; animation: av-blink 5.6s var(--blink,0s) infinite; }
-        .av-hand { transform-origin: 0 170px; transition: transform .6s cubic-bezier(.34,1.56,.64,1); }
-        .av-blade-a, .av-blade-b { transform-origin: 0 -42px; }
-        .av-blade-a { transform: rotate(9deg); } .av-blade-b { transform: rotate(-9deg); }
-        @keyframes av-blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.06); } }
-        @keyframes av-wave { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
-        @keyframes av-push { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
-        @keyframes av-snip-a { 0%,100% { transform: rotate(11deg); } 50% { transform: rotate(0); } }
-        @keyframes av-snip-b { 0%,100% { transform: rotate(-11deg); } 50% { transform: rotate(0); } }
+        /* Barber list */
+        .brow { transition: opacity .35s ease; }
+        .bname { transition: transform .6s cubic-bezier(.16,1,.3,1); }
         @media (hover:hover) {
-          .card:hover .av-head { transform: translateY(-6px) rotate(-3deg); }
-          .card:hover .av-brows { transform: translateY(-5px); }
-          .card:hover .av-wave { animation: av-wave .7s ease-in-out infinite; }
-          .card:hover .av-push { animation: av-push .8s ease-in-out infinite; }
-          .card:hover .av-lift { transform: translateY(-14px) rotate(-5deg); }
-          .card:hover .av-blade-a { animation: av-snip-a .4s ease-in-out infinite; }
-          .card:hover .av-blade-b { animation: av-snip-b .4s ease-in-out infinite; }
+          .blist:hover .brow:not(:hover) { opacity: .28; }
+          .brow:hover .bname { transform: translateX(18px); }
         }
 
         /* Custom cursor (desktop) */
-        .cursor-dot { position:fixed; top:0; left:0; z-index:9999; pointer-events:none; width:12px; height:12px; border-radius:9999px; border:1.5px solid #1A1714; background:transparent; display:grid; place-items:center; opacity:0; transition:width .35s cubic-bezier(.16,1,.3,1), height .35s cubic-bezier(.16,1,.3,1), background-color .35s, border-color .35s, opacity .25s; }
+        .cursor-dot { position:fixed; top:0; left:0; z-index:9999; pointer-events:none; width:12px; height:12px; border-radius:9999px; background:#F3EEE3; mix-blend-mode:difference; opacity:0; transition:width .35s cubic-bezier(.16,1,.3,1), height .35s cubic-bezier(.16,1,.3,1), opacity .25s; }
         .cursor-dot.on { opacity:1; }
-        .cursor-dot.labeled { width:74px; height:74px; background:#1A1714; border-color:#1A1714; }
-        .cursor-dot span { font-family:'Archivo',sans-serif; font-weight:600; font-size:10px; letter-spacing:.22em; text-transform:uppercase; color:#F3EEE3; opacity:0; transform:scale(.6); transition:opacity .25s, transform .25s; }
-        .cursor-dot.labeled span { opacity:1; transform:scale(1); }
-        body.has-custom-cursor, body.has-custom-cursor a, body.has-custom-cursor button, body.has-custom-cursor select, body.has-custom-cursor [data-cursor] { cursor:none; }
+        .cursor-dot.hot { width:40px; height:40px; }
+        body.has-custom-cursor, body.has-custom-cursor a, body.has-custom-cursor button, body.has-custom-cursor select, body.has-custom-cursor .filmstrip { cursor:none; }
         @media (pointer:coarse){ .cursor-dot{ display:none!important; } }
 
         /* Marquee */
@@ -210,7 +185,7 @@ export default function App() {
         @media (prefers-reduced-motion: reduce) {
           .anim-rise,.anim-fade,.anim-drawx,.reveal,.marquee-track,.magnetic { animation:none!important; transition:none!important; opacity:1!important; transform:none!important; }
           .maskline { clip-path:none!important; }
-          .av *, .card:hover .av * { animation:none!important; transition:none!important; }
+          .bname { transition:none!important; }
         }
       `}</style>
 
@@ -265,15 +240,12 @@ export default function App() {
           <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Balikpapan · Indonesia</span>
         </div>
 
-        {/* The team, as drawn characters */}
-        <a href="#barbers" onClick={scrollTo("barbers")} aria-label="Meet the barbers" className="flex items-end justify-center mb-8">
-          {BARBERS.map((b, i) => (
-            <span key={b.id} style={{ animationDelay: `${0.1 + i * 0.08}s`, "--blink": `${i * 0.7}s` }}
-              className="anim-rise relative block w-[13vw] max-w-[76px] aspect-[4/5] overflow-hidden border border-[#1A1714]/25 bg-[#E9E3D4] -ml-px">
-              <Avatar look={b.look} crop="face" />
-            </span>
+        {/* Two shop photos above the name */}
+        <div className="flex items-end justify-center gap-3 mb-7">
+          {[["scissor-over-comb", "w-16 h-20 sm:w-20 sm:h-24"], ["chair", "w-20 h-24 sm:w-24 sm:h-[7.5rem]"]].map(([n, size], i) => (
+            <img key={n} src={`/shop/${n}.webp`} alt="" style={{ animationDelay: `${0.1 + i * 0.12}s` }} className={`anim-rise object-cover ${size}`} />
           ))}
-        </a>
+        </div>
 
         <h1 className="font-display font-extrabold uppercase text-center leading-[0.82] tracking-[-0.03em] text-[12.5vw] sm:text-[12vw] md:text-[9rem] lg:text-[10.5rem] max-w-6xl px-2">
           <span className="block">Barclay</span>
@@ -331,11 +303,6 @@ export default function App() {
           <Reveal delay={150} className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20">
             <img src="/shop/shop.webp" alt="A barber at work inside Barclay de Barbeiro" data-parallax loading="lazy"
                  className="absolute inset-x-0 -top-[14%] w-full h-[128%] object-cover grayscale will-change-transform" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1A1714]/55 via-transparent to-transparent" />
-            <div className="absolute bottom-5 left-5 right-5 text-[#F3EEE3]">
-              <div className="font-display font-extrabold uppercase text-3xl leading-none tracking-tight">The <span className="serif font-normal lowercase">craft</span></div>
-              <div className="font-display text-[10px] tracking-[0.3em] uppercase mt-2 opacity-80">Inside the shop · Balikpapan</div>
-            </div>
           </Reveal>
         </div>
       </section>
@@ -356,41 +323,10 @@ export default function App() {
             </p>
           </Reveal>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
-            {BARBERS.map((b, idx) => (
-              <Reveal as="article" key={b.id} delay={(idx % 3) * 100} data-cursor="Book" className="card group">
-                <div className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20 mb-4 bg-[#E9E3D4]" style={{ "--blink": `${idx * 0.9}s` }}>
-                  <span aria-hidden="true" className="absolute right-1 top-4 rotate-180 [writing-mode:vertical-rl] font-display font-black leading-none text-[6.5rem] lg:text-[7rem] text-[#1A1714]/[0.09] select-none">{b.id}</span>
-                  <Avatar look={b.look} title={`Illustrated avatar of ${b.id}`} className="absolute inset-0" />
-                  <span className="absolute top-3 left-3 font-display text-[10px] tracking-[0.25em] uppercase text-[#6F6A5E]">/{String(idx+1).padStart(2,"0")}</span>
-                </div>
-
-                <div className="flex items-baseline justify-between border-b border-[#1A1714]/15 pb-2">
-                  <h3 className="font-display font-extrabold uppercase text-2xl tracking-tight">{b.id}</h3>
-                  <span className="font-display text-[10px] tracking-[0.25em] uppercase text-[#6F6A5E]">Master</span>
-                </div>
-
-                <div className="mt-3 space-y-1.5">
-                  {b.services.map((s) => (
-                    <div key={s.label} className="flex items-baseline justify-between text-sm">
-                      <span className="text-[#3A362E]">{s.label}</span>
-                      <span className="font-display font-semibold tracking-tight">{formatIDR(s.price)}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <button
-                  onClick={() => {
-                    pickBarber(b.id);
-                    document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className="mt-4 font-display text-[11px] tracking-[0.2em] uppercase text-[#1A1714] ulink"
-                >
-                  Book with {b.id} <span className="arrow">→</span>
-                </button>
-              </Reveal>
-            ))}
-          </div>
+          <BarberList onPick={(id) => {
+            pickBarber(id);
+            document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
+          }} />
         </div>
       </section>
 
@@ -643,41 +579,74 @@ function Field({ label, htmlFor, children }) {
   );
 }
 
-/* Avatars look at the pointer; on touch screens they glance around on their own */
-function useAvatarEyes(rootRef) {
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const avatars = [...rootRef.current.querySelectorAll("[data-av]")];
-    const look = (el, x, y) => { el.style.setProperty("--ex", x.toFixed(2)); el.style.setProperty("--ey", y.toFixed(2)); };
-    if (!window.matchMedia("(pointer:fine)").matches) {
-      const spots = [[0, 0], [4, 1], [0, 0], [-4, 1], [0, -2]];
-      let n = 0;
-      const t = setInterval(() => { n++; avatars.forEach((el, i) => look(el, ...spots[(n + i) % spots.length])); }, 1800);
-      return () => clearInterval(t);
-    }
-    let raf = 0;
-    const move = (e) => {
-      if (raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const boxes = avatars.map((el) => el.getBoundingClientRect());
-        boxes.forEach((r, i) => {
-          if (r.bottom < 0 || r.top > innerHeight) return;
-          const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.43);
-          const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160) * 5.5;
-          look(avatars[i], (dx / d) * k, (dy / d) * k);
-        });
-      });
+/* The team as a typographic list. No faces: hovering a name shows a photo from the shop. */
+const PEEKS = ["scissor-over-comb", "chair", "fade-detail", "tools", "cape", "sticker"];
+
+function BarberList({ onPick }) {
+  const listRef = useRef(null);
+  const peekRef = useRef(null);
+  const [active, setActive] = useState(0);
+
+  useGSAP((context, contextSafe) => {
+    const list = listRef.current, peek = peekRef.current;
+    if (!window.matchMedia("(hover:hover) and (min-width:1024px)").matches) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    gsap.set(peek, { autoAlpha: 0, scale: 0.92, yPercent: -50 });
+    const opts = { duration: reduce ? 0 : 0.6, ease: "power3" };
+    const xTo = gsap.quickTo(peek, "x", opts), yTo = gsap.quickTo(peek, "y", opts);
+    const move = contextSafe((e) => {
+      const r = list.getBoundingClientRect();
+      xTo(((e.clientX - r.left) / r.width - 0.5) * 70);
+      yTo(e.clientY - r.top);
+    });
+    const enter = contextSafe((e) => {
+      gsap.set(peek, { y: e.clientY - list.getBoundingClientRect().top });
+      gsap.to(peek, { autoAlpha: 1, scale: 1, duration: reduce ? 0 : 0.35, ease: "power3.out", overwrite: "auto" });
+    });
+    const leave = contextSafe(() => gsap.to(peek, { autoAlpha: 0, scale: 0.92, duration: reduce ? 0 : 0.25, overwrite: "auto" }));
+    list.addEventListener("pointermove", move);
+    list.addEventListener("pointerenter", enter);
+    list.addEventListener("pointerleave", leave);
+    return () => {
+      list.removeEventListener("pointermove", move);
+      list.removeEventListener("pointerenter", enter);
+      list.removeEventListener("pointerleave", leave);
     };
-    window.addEventListener("pointermove", move, { passive: true });
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", move); };
-  }, [rootRef]);
+  }, { scope: listRef });
+
+  return (
+    <div ref={listRef} className="relative">
+      <ul className="blist border-t border-[#1A1714]/20">
+        {BARBERS.map((b, i) => (
+          <Reveal as="li" key={b.id} className="border-b border-[#1A1714]/20">
+            <button type="button" onClick={() => onPick(b.id)} onPointerEnter={() => setActive(i)}
+              className="brow w-full text-left grid lg:grid-cols-[1fr_19rem] lg:items-center gap-x-8 gap-y-4 py-6 lg:py-5">
+              <span className="bname block font-display font-black uppercase leading-[0.82] tracking-[-0.045em] text-[23vw] sm:text-[8rem] lg:text-[9rem]">{b.id}</span>
+              <span className="block space-y-1.5">
+                {b.services.map((s) => (
+                  <span key={s.label} className="flex items-baseline justify-between gap-4 text-[15px]">
+                    <span>{s.label}</span>
+                    <span className="font-display font-semibold tracking-tight">{formatIDR(s.price)}</span>
+                  </span>
+                ))}
+              </span>
+            </button>
+          </Reveal>
+        ))}
+      </ul>
+      <div ref={peekRef} aria-hidden="true" className="hidden lg:block invisible pointer-events-none absolute top-0 left-[46%] w-[230px] aspect-[4/5] overflow-hidden">
+        {PEEKS.map((n, i) => (
+          <img key={n} src={`/shop/${n}.webp`} alt="" className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${i === active % PEEKS.length ? "opacity-100" : "opacity-0"}`} />
+        ))}
+      </div>
+    </div>
+  );
 }
 
-/* Custom cursor with contextual label (desktop, fine-pointer only) */
+/* Plain dot cursor that grows over anything clickable (desktop, fine-pointer only) */
 function CustomCursor() {
   const ref = useRef(null);
-  const [label, setLabel] = useState("");
+  const [hot, setHot] = useState(false);
   const [on, setOn] = useState(false);
   useEffect(() => {
     const fine = window.matchMedia("(pointer:fine)").matches;
@@ -696,8 +665,7 @@ function CustomCursor() {
     loop();
     const move = (e) => {
       pos.x = e.clientX; pos.y = e.clientY; setOn(true);
-      const t = e.target.closest?.("[data-cursor]");
-      setLabel(t ? t.getAttribute("data-cursor") : "");
+      setHot(!!e.target.closest?.("a, button, select, .filmstrip"));
     };
     const leave = () => setOn(false);
     window.addEventListener("mousemove", move);
@@ -712,9 +680,7 @@ function CustomCursor() {
     };
   }, []);
   return (
-    <div ref={ref} aria-hidden="true" className={`cursor-dot ${on ? "on" : ""} ${label ? "labeled" : ""}`}>
-      <span>{label}</span>
-    </div>
+    <div ref={ref} aria-hidden="true" className={`cursor-dot ${on ? "on" : ""} ${hot ? "hot" : ""}`} />
   );
 }
 
@@ -849,14 +815,11 @@ function useDragScroll() {
 function Filmstrip() {
   const ref = useDragScroll();
   return (
-    <div ref={ref} data-cursor="Drag" className="filmstrip flex gap-3 lg:gap-4 overflow-x-auto pb-2 select-none">
-      {GALLERY.map((g, i) => (
+    <div ref={ref} className="filmstrip flex gap-3 lg:gap-4 overflow-x-auto pb-2 select-none">
+      {GALLERY.map((g) => (
         <figure key={g.src} className={`group relative shrink-0 h-[320px] sm:h-[390px] overflow-hidden border border-[#1A1714]/15 bg-[#E9E3D4] ${g.wide ? "aspect-[1200/712]" : "w-[240px] sm:w-[292px]"}`}>
           <img src={g.src} alt={g.alt} loading="lazy" draggable="false"
             className="w-full h-full object-cover pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105" />
-          <figcaption className="absolute bottom-0 left-0 bg-[#F3EEE3] px-3 py-1.5 font-display text-xs font-medium">
-            {String(i + 1).padStart(2, "0")} <span className="serif text-sm ml-1">{g.caption}</span>
-          </figcaption>
         </figure>
       ))}
       <a href={IG_URL} target="_blank" rel="noreferrer" draggable="false"

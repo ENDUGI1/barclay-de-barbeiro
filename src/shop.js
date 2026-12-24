@@ -8,23 +8,16 @@ export const MAPS_URL = "https://maps.app.goo.gl/vhq7HuJ8Ua6GteiU7";
 
 /*
   THE TEAM
-  - Someone left?      set active: false. Card, hero line-up, dropdown and barber count all update.
-  - Someone new?       copy a row, change name / services / look.
-  - `look` is a drawn character, not a portrait. Options are listed in Avatar.jsx.
+  - Someone left?      set active: false. The list, dropdown and barber count all update.
+  - Someone new?       copy a row, change name and services.
 */
 const TEAM = [
-  { id: "DK",   active: true, services: [{ label: "Full Services", price: 100000 }],
-    look: { skin: "tan",   hair: "cap",     top: "cream",  pose: "wave",     mouth: "grin" } },
-  { id: "KAY",  active: true, services: [{ label: "Only Cut", price: 70000 }, { label: "Full Services", price: 90000 }],
-    look: { skin: "light", hair: "sidepart", top: "ink",   pose: "scissors", mouth: "smile", glasses: "square" } },
-  { id: "UYA",  active: true, services: [{ label: "Full Services", price: 70000 }],
-    look: { skin: "tan",   hair: "fringe",  top: "stripe", pose: "palms",    mouth: "open" } },
-  { id: "ALDI", active: true, services: [{ label: "Full Services", price: 70000 }],
-    look: { skin: "light", hair: "quiff",   top: "rust",   pose: "point",    mouth: "smirk" } },
-  { id: "RAN",  active: true, services: [{ label: "Full Services", price: 100000 }],
-    look: { skin: "deep",  hair: "curly",   top: "ink",    pose: "comb",     mouth: "grin",  glasses: "round" } },
-  { id: "AFAN", active: true, services: [{ label: "Full Services", price: 100000 }],
-    look: { skin: "tan",   hair: "curtain", top: "stone",  pose: "clipper",  mouth: "smile", beard: "goatee" } },
+  { id: "DK",   active: true, services: [{ label: "Full Services", price: 100000 }] },
+  { id: "KAY",  active: true, services: [{ label: "Only Cut", price: 70000 }, { label: "Full Services", price: 90000 }] },
+  { id: "UYA",  active: true, services: [{ label: "Full Services", price: 70000 }] },
+  { id: "ALDI", active: true, services: [{ label: "Full Services", price: 70000 }] },
+  { id: "RAN",  active: true, services: [{ label: "Full Services", price: 100000 }] },
+  { id: "AFAN", active: true, services: [{ label: "Full Services", price: 100000 }] },
 ];
 
 export const BARBERS = TEAM.filter((b) => b.active);

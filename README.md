@@ -10,7 +10,7 @@ hero entrance, scroll-reveal animations, and a WhatsApp booking flow.
 - 🎬 Hero cinematic entrance + scroll-reveal (IntersectionObserver, tanpa library)
 - 💈 6 barber cards (DK, KAY, UYA, ALDI, RAN, AFAN) dengan harga per layanan
 - 📅 Form booking dinamis → redirect ke WhatsApp dengan pesan otomatis
-- 🖤 Cream editorial, avatar SVG gambar sendiri, foto toko asli
+- 🖤 Cream editorial, daftar barber tipografis, foto toko asli
 - 📱 Mobile responsive, smooth scroll
 
 ## Menjalankan secara lokal
@@ -39,8 +39,8 @@ Project ini static (Vite). Deploy ke Vercel: import repo ini di
 
 Semua yang sering berubah ada di `src/shop.js`:
 
-- **Barber keluar:** ubah `active: true` jadi `active: false`. Kartu, hero, dropdown, dan jumlah barber ikut berubah.
-- **Barber baru:** salin satu baris, ganti nama, harga, dan `look` (pilihan tampilan ada di atas `src/Avatar.jsx`).
+- **Barber keluar:** ubah `active: true` jadi `active: false`. Daftar, dropdown, dan jumlah barber ikut berubah.
+- **Barber baru:** salin satu baris, ganti nama dan harganya.
 - **Jam buka dan slot booking:** `WEEK`
 - **Nomor WhatsApp:** `WA_NUMBER` dan `WA_DISPLAY`
 
