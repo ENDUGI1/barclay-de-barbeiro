@@ -3,45 +3,23 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
+import Avatar from "./Avatar.jsx";
+import {
+  WA_NUMBER, WA_DISPLAY, IG_URL, MAPS_URL, BARBERS, SERVICES, ANY, ANY_LABEL,
+  HOURS_ROWS, formatIDR, servicesFor, slotsFor, openStatus, shopNow,
+} from "./shop.js";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
-// Grayscale Unsplash imagery (desaturated server-side + CSS for the editorial look)
-const ux = (id, w = 600) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=70&sat=-100`;
-
-const IMG = {
-  heroA: ux("1503951914875-452162b0f3f1", 500), // shave action
-  heroB: ux("1599351431202-1e0f0137899a", 500), // fade close-up
-  about: ux("1585747860715-2ba37e788b70", 900),  // barbershop interior
-};
-
-// Gallery placeholders — swap with real photos from @barclay.barbeiro
+// The shop's own photos, from @barclay.barbeiro. Customers' faces are cropped out or blurred.
 const GALLERY = [
-  ux("1599351431202-1e0f0137899a", 700), // fade close-up
-  ux("1605497788044-5a32c7078486", 500), // barber cutting
-  ux("1521590832167-7bcbfaa6381f", 500), // shop interior
-  ux("1503951914875-452162b0f3f1", 500), // hot-towel shave
-  ux("1585747860715-2ba37e788b70", 500), // dark interior
-  ux("1517832606299-7ae9b720a186", 500), // grooming detail
+  { src: "/shop/cape.webp", wide: true, caption: "The cape", alt: "Pinstripe barber cape embroidered with the Barclay de Barbeiro name" },
+  { src: "/shop/scissor-over-comb.webp", caption: "Scissor over comb", alt: "Barber blending a low fade with scissors over a brush" },
+  { src: "/shop/tools.webp", caption: "The tools", alt: "Barber case with a white clipper on its stand and a hair dryer" },
+  { src: "/shop/fade-detail.webp", caption: "Clean taper", alt: "Close-up of a clean taper around the ear, top section clipped up" },
+  { src: "/shop/sticker.webp", caption: "The mark", alt: "Barclay de Barbeiro sticker on rough concrete" },
+  { src: "/shop/chair.webp", caption: "The chair", alt: "Classic leather barber chair with the team standing around it" },
 ];
-
-const BARBERS = [
-  { id: "DK",   name: "DK",   img: ux("1519085360753-af0119f7cbe7", 500), services: [{ label: "Full Services", price: 100000 }] },
-  { id: "KAY",  name: "KAY",  img: ux("1507003211169-0a1dd7228f2d", 500), services: [{ label: "Only Cut", price: 70000 }, { label: "Full Services", price: 90000 }] },
-  { id: "UYA",  name: "UYA",  img: ux("1500648767791-00dcc994a43e", 500), services: [{ label: "Full Services", price: 70000 }] },
-  { id: "ALDI", name: "ALDI", img: ux("1506794778202-cad84cf45f1d", 500), services: [{ label: "Full Services", price: 70000 }] },
-  { id: "RAN",  name: "RAN",  img: ux("1463453091185-61582044d556", 500), services: [{ label: "Full Services", price: 100000 }] },
-  { id: "AFAN", name: "AFAN", img: ux("1521119989659-a83eee488004", 500), services: [{ label: "Full Services", price: 100000 }] },
-];
-
-const TIME_SLOTS = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
-
-const WA_NUMBER = "62xxxxxxxxxx";
-const MAPS_URL = "https://maps.app.goo.gl/vhq7HuJ8Ua6GteiU7";
-
-const formatIDR = (n) =>
-  "Rp " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
 export default function App() {
   const [navOpen, setNavOpen] = useState(false);
@@ -97,42 +75,33 @@ export default function App() {
   const [form, setForm] = useState({
     nama: "",
     wa: "",
-    barber: "DK",
-    layanan: "",
+    barber: ANY,
+    layanan: servicesFor(ANY)[0],
     tanggal: "",
-    jam: "09:00",
+    jam: "",
   });
 
-  const currentBarber = useMemo(
-    () => BARBERS.find((b) => b.id === form.barber) ?? BARBERS[0],
-    [form.barber]
-  );
+  const layananOptions = useMemo(() => servicesFor(form.barber), [form.barber]);
+  const slots = slotsFor(form.tanggal);
+  const jam = slots.includes(form.jam) ? form.jam : slots[0] ?? "";
+  const status = openStatus();
 
-  const layananOptions = useMemo(
-    () => currentBarber.services.map((s) => `${s.label} - ${formatIDR(s.price)}`),
-    [currentBarber]
-  );
+  const pickBarber = (barber) => setForm((p) => ({ ...p, barber, layanan: servicesFor(barber)[0] }));
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm((prev) => {
-      const next = { ...prev, [name]: value };
-      if (name === "barber") {
-        const nb = BARBERS.find((b) => b.id === value) ?? BARBERS[0];
-        next.layanan = `${nb.services[0].label} - ${formatIDR(nb.services[0].price)}`;
-      }
-      return next;
-    });
+    if (name === "barber") pickBarber(value);
+    else setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const layanan =
-      form.layanan ||
-      `${currentBarber.services[0].label} - ${formatIDR(currentBarber.services[0].price)}`;
-    const message = `Hi Barclay de Barbeiro, I'd like to book an appointment.\nName: ${form.nama}\nBarber: ${form.barber}\nService: ${layanan}\nDate: ${form.tanggal}\nTime: ${form.jam}\nWhatsApp: ${form.wa}`;
+    const barber = form.barber === ANY ? ANY_LABEL : form.barber;
+    const message = `Hi Barclay de Barbeiro, I'd like to book an appointment.\nName: ${form.nama}\nBarber: ${barber}\nService: ${form.layanan}\nDate: ${form.tanggal}\nTime: ${jam}\nWhatsApp: ${form.wa}`;
     window.open(`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
   };
+
+  useAvatarEyes(rootRef);
 
   const scrollTo = (id) => (e) => {
     e.preventDefault();
@@ -185,6 +154,30 @@ export default function App() {
         .arrow { display:inline-block; transition: transform .4s cubic-bezier(0.65,0,0.35,1); }
         .group:hover .arrow { transform: translateX(6px); }
 
+        /* Avatars */
+        .av { display:block; width:100%; height:100%; overflow:visible; }
+        .av-pupil { transform: translate(calc(var(--ex,0) * 1px), calc(var(--ey,0) * 1px)); transition: transform .18s ease-out; }
+        .av-head { transform-origin: 200px 330px; transition: transform .6s cubic-bezier(.34,1.56,.64,1); }
+        .av-brows { transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+        .av-eyes { transform-origin: 200px 214px; animation: av-blink 5.6s var(--blink,0s) infinite; }
+        .av-hand { transform-origin: 0 170px; transition: transform .6s cubic-bezier(.34,1.56,.64,1); }
+        .av-blade-a, .av-blade-b { transform-origin: 0 -42px; }
+        .av-blade-a { transform: rotate(9deg); } .av-blade-b { transform: rotate(-9deg); }
+        @keyframes av-blink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.06); } }
+        @keyframes av-wave { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+        @keyframes av-push { 0%,100% { transform: scale(1); } 50% { transform: scale(1.09); } }
+        @keyframes av-snip-a { 0%,100% { transform: rotate(11deg); } 50% { transform: rotate(0); } }
+        @keyframes av-snip-b { 0%,100% { transform: rotate(-11deg); } 50% { transform: rotate(0); } }
+        @media (hover:hover) {
+          .card:hover .av-head { transform: translateY(-6px) rotate(-3deg); }
+          .card:hover .av-brows { transform: translateY(-5px); }
+          .card:hover .av-wave { animation: av-wave .7s ease-in-out infinite; }
+          .card:hover .av-push { animation: av-push .8s ease-in-out infinite; }
+          .card:hover .av-lift { transform: translateY(-14px) rotate(-5deg); }
+          .card:hover .av-blade-a { animation: av-snip-a .4s ease-in-out infinite; }
+          .card:hover .av-blade-b { animation: av-snip-b .4s ease-in-out infinite; }
+        }
+
         /* Custom cursor (desktop) */
         .cursor-dot { position:fixed; top:0; left:0; z-index:9999; pointer-events:none; width:12px; height:12px; border-radius:9999px; border:1.5px solid #1A1714; background:transparent; display:grid; place-items:center; opacity:0; transition:width .35s cubic-bezier(.16,1,.3,1), height .35s cubic-bezier(.16,1,.3,1), background-color .35s, border-color .35s, opacity .25s; }
         .cursor-dot.on { opacity:1; }
@@ -217,6 +210,7 @@ export default function App() {
         @media (prefers-reduced-motion: reduce) {
           .anim-rise,.anim-fade,.anim-drawx,.reveal,.marquee-track,.magnetic { animation:none!important; transition:none!important; opacity:1!important; transform:none!important; }
           .maskline { clip-path:none!important; }
+          .av *, .card:hover .av * { animation:none!important; transition:none!important; }
         }
       `}</style>
 
@@ -267,18 +261,19 @@ export default function App() {
       <section id="top" className="relative isolate min-h-screen flex flex-col items-center justify-center pt-24 pb-16 px-5 overflow-hidden bg-[#F3EEE3]">
         <FlowLines />
         <div className="flex items-center justify-between w-full max-w-6xl absolute top-20 left-1/2 -translate-x-1/2 px-5 lg:px-8 anim-fade" style={{ animationDelay: "1.4s" }}>
-          <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Est · 2025</span>
+          <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Open every single day</span>
           <span className="font-display text-[10px] tracking-[0.35em] uppercase text-[#6F6A5E]">Balikpapan · Indonesia</span>
         </div>
 
-        {/* Two portrait thumbnails (Di Bawah Pohon move) */}
-        <div className="flex items-end justify-center gap-3 mb-7 anim-fade" style={{ animationDelay: "0.1s" }}>
-          {[IMG.heroA, IMG.heroB].map((src, i) => (
-            <div key={i} className={`overflow-hidden border border-[#1A1714]/20 ${i === 0 ? "w-16 h-20" : "w-20 h-24"}`}>
-              <img src={src} alt="" aria-hidden="true" onError={(e)=>{e.currentTarget.style.display="none";}} className="w-full h-full object-cover grayscale" />
-            </div>
+        {/* The team, as drawn characters */}
+        <a href="#barbers" onClick={scrollTo("barbers")} aria-label="Meet the barbers" className="flex items-end justify-center mb-8">
+          {BARBERS.map((b, i) => (
+            <span key={b.id} style={{ animationDelay: `${0.1 + i * 0.08}s`, "--blink": `${i * 0.7}s` }}
+              className="anim-rise relative block w-[13vw] max-w-[76px] aspect-[4/5] overflow-hidden border border-[#1A1714]/25 bg-[#E9E3D4] -ml-px">
+              <Avatar look={b.look} crop="face" />
+            </span>
           ))}
-        </div>
+        </a>
 
         <h1 className="font-display font-extrabold uppercase text-center leading-[0.82] tracking-[-0.03em] text-[12.5vw] sm:text-[12vw] md:text-[9rem] lg:text-[10.5rem] max-w-6xl px-2">
           <span className="block">Barclay</span>
@@ -319,12 +314,12 @@ export default function App() {
               as a craft — never just a service.
             </p>
             <p className="mt-4 text-[15px] leading-relaxed text-[#6F6A5E] max-w-md">
-              Certified barbers, high-precision tools, and a deliberately calm atmosphere.
+              Skilled hands, high-precision tools, and a deliberately calm atmosphere.
               Every visit is a <span className="serif">ritual</span> — not a routine.
             </p>
 
             <div className="grid grid-cols-3 gap-5 mt-12 border-t border-[#1A1714]/15 pt-7">
-              {[["06","Master Barbers"],["02","Signature Services"],["2025","Established"]].map(([n,l]) => (
+              {[[String(BARBERS.length).padStart(2,"0"),"Master Barbers"],[String(SERVICES.length).padStart(2,"0"),"Signature Services"],["07","Days a Week"]].map(([n,l]) => (
                 <div key={l}>
                   <div className="font-display text-3xl font-extrabold tracking-tight">{n}</div>
                   <div className="text-[10px] tracking-[0.2em] uppercase text-[#6F6A5E] mt-1">{l}</div>
@@ -334,12 +329,12 @@ export default function App() {
           </Reveal>
 
           <Reveal delay={150} className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20">
-            <img src={IMG.about} alt="Suasana Barclay de Barbeiro" data-parallax onError={(e)=>{e.currentTarget.style.display="none";}}
+            <img src="/shop/shop.webp" alt="A barber at work inside Barclay de Barbeiro" data-parallax loading="lazy"
                  className="absolute inset-x-0 -top-[14%] w-full h-[128%] object-cover grayscale will-change-transform" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#1A1714]/55 via-transparent to-transparent" />
             <div className="absolute bottom-5 left-5 right-5 text-[#F3EEE3]">
               <div className="font-display font-extrabold uppercase text-3xl leading-none tracking-tight">The <span className="serif font-normal lowercase">craft</span></div>
-              <div className="font-display text-[10px] tracking-[0.3em] uppercase mt-2 opacity-80">Master Barber · Balikpapan</div>
+              <div className="font-display text-[10px] tracking-[0.3em] uppercase mt-2 opacity-80">Inside the shop · Balikpapan</div>
             </div>
           </Reveal>
         </div>
@@ -356,22 +351,22 @@ export default function App() {
               </h2>
             </div>
             <p className="text-[15px] text-[#6F6A5E] max-w-xs leading-relaxed">
-              Every name below is a true <span className="serif">craftsman</span>. Find your perfect match.
+              Every name below is a true <span className="serif">craftsman</span>. The line-up can change,
+              so we always confirm your barber on WhatsApp.
             </p>
           </Reveal>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-12">
             {BARBERS.map((b, idx) => (
               <Reveal as="article" key={b.id} delay={(idx % 3) * 100} data-cursor="Book" className="card group">
-                <div className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20 mb-4 bg-[#E9E3D4]">
-                  <span className="absolute inset-0 flex items-center justify-center font-display font-extrabold text-5xl text-[#1A1714]/25">{b.id}</span>
-                  <img src={b.img} alt={`Barber ${b.name}`} loading="lazy" onError={(e)=>{e.currentTarget.style.display="none";}}
-                       className="absolute inset-0 w-full h-full object-cover grayscale" />
-                  <span className="absolute top-3 left-3 font-display text-[10px] tracking-[0.25em] uppercase text-[#F3EEE3] mix-blend-difference">/{String(idx+1).padStart(2,"0")}</span>
+                <div className="relative aspect-[4/5] overflow-hidden border border-[#1A1714]/20 mb-4 bg-[#E9E3D4]" style={{ "--blink": `${idx * 0.9}s` }}>
+                  <span aria-hidden="true" className="absolute right-1 top-4 rotate-180 [writing-mode:vertical-rl] font-display font-black leading-none text-[6.5rem] lg:text-[7rem] text-[#1A1714]/[0.09] select-none">{b.id}</span>
+                  <Avatar look={b.look} title={`Illustrated avatar of ${b.id}`} className="absolute inset-0" />
+                  <span className="absolute top-3 left-3 font-display text-[10px] tracking-[0.25em] uppercase text-[#6F6A5E]">/{String(idx+1).padStart(2,"0")}</span>
                 </div>
 
                 <div className="flex items-baseline justify-between border-b border-[#1A1714]/15 pb-2">
-                  <h3 className="font-display font-extrabold uppercase text-2xl tracking-tight">{b.name}</h3>
+                  <h3 className="font-display font-extrabold uppercase text-2xl tracking-tight">{b.id}</h3>
                   <span className="font-display text-[10px] tracking-[0.25em] uppercase text-[#6F6A5E]">Master</span>
                 </div>
 
@@ -386,10 +381,7 @@ export default function App() {
 
                 <button
                   onClick={() => {
-                    setForm((p) => {
-                      const nb = BARBERS.find((x) => x.id === b.id) ?? b;
-                      return { ...p, barber: b.id, layanan: `${nb.services[0].label} - ${formatIDR(nb.services[0].price)}` };
-                    });
+                    pickBarber(b.id);
                     document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
                   }}
                   className="mt-4 font-display text-[11px] tracking-[0.2em] uppercase text-[#1A1714] ulink"
@@ -407,14 +399,14 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-5 lg:px-8">
           <Reveal className="flex flex-col md:flex-row md:items-end md:justify-between gap-5 mb-14">
             <div>
-              <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 03 — The Work )</div>
+              <div className="font-display text-[11px] tracking-[0.35em] uppercase accent mb-4">( 03 — The Shop )</div>
               <h2 className="maskline font-display font-extrabold uppercase text-5xl sm:text-6xl lg:text-7xl leading-[0.9] tracking-[-0.03em]">
                 Fresh <span className="serif font-normal lowercase tracking-normal">cuts</span>
               </h2>
             </div>
             <p className="text-[15px] text-[#6F6A5E] max-w-xs leading-relaxed">
-              A glimpse of the craft. Follow{" "}
-              <a href="https://www.instagram.com/barclay.barbeiro/" target="_blank" rel="noreferrer" className="serif text-[#1A1714] ulink">@barclay.barbeiro</a>{" "}
+              Our tools, our chairs, our hands. Follow{" "}
+              <a href={IG_URL} target="_blank" rel="noreferrer" className="serif text-[#1A1714] ulink">@barclay.barbeiro</a>{" "}
               for the latest work.
             </p>
           </Reveal>
@@ -435,18 +427,15 @@ export default function App() {
           </Reveal>
 
           <div className="border-t border-[#1A1714]/20">
-            {[
-              { code: "01", title: "Only Cut",      tag: "cut + styling",                 price: "From Rp 70.000" },
-              { code: "02", title: "Full Services", tag: "cut + wash + hot towel + style", price: "From Rp 70.000" },
-            ].map((s) => (
+            {SERVICES.map((s, i) => (
               <div key={s.title}
                 className="row group flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-7 sm:py-9 border-b border-[#1A1714]/20">
                 <div className="flex items-baseline gap-5 sm:gap-8">
-                  <span className="font-display text-sm text-[#9A9486]">/{s.code}</span>
+                  <span className="font-display text-sm text-[#9A9486]">/{String(i + 1).padStart(2, "0")}</span>
                   <h3 className="font-display font-extrabold uppercase text-3xl sm:text-4xl tracking-[-0.02em]">{s.title}</h3>
                   <span className="serif text-lg sm:text-xl text-[#6F6A5E] hidden sm:inline">( {s.tag} )</span>
                 </div>
-                <span className="font-display font-semibold text-base sm:text-lg tracking-tight pl-13 sm:pl-0 whitespace-nowrap">{s.price}</span>
+                <span className="font-display font-semibold text-base sm:text-lg tracking-tight pl-13 sm:pl-0 whitespace-nowrap">From {formatIDR(s.from)}</span>
               </div>
             ))}
           </div>
@@ -467,14 +456,22 @@ export default function App() {
               Hours <span className="serif font-normal lowercase tracking-normal">&</span> location
             </h2>
 
-            <div className="mt-9 border-t border-[#1A1714]/15">
-              {[["Open Daily","09:00 — 17:00"],["Lunch Break","12:00 — 13:00"]].map(([d,h]) => (
-                <div key={d} className="flex items-baseline justify-between py-4 border-b border-[#1A1714]/15">
-                  <span className="font-display uppercase tracking-[0.15em] text-sm">{d}</span>
-                  <span className="font-display font-semibold tracking-tight">{h}</span>
-                </div>
-              ))}
+            <p className="mt-7 flex items-center gap-2.5 text-sm text-[#3A362E]">
+              <span className={`w-2 h-2 rounded-full ${status.open ? "bg-[#4F7A4C]" : "bg-[#B4532B]"}`} />
+              {status.text} (Balikpapan time)
+            </p>
+            <div className="mt-5 border-t border-[#1A1714]/15">
+              {HOURS_ROWS.map((r) => {
+                const today = r.days.includes(shopNow().day);
+                return (
+                  <div key={r.label} className={`flex items-baseline justify-between gap-4 py-4 border-b border-[#1A1714]/15 ${today ? "" : "text-[#6F6A5E]"}`}>
+                    <span className={`font-display text-[15px] ${today ? "font-bold" : ""}`}>{r.label}</span>
+                    <span className="font-display font-semibold tracking-tight tabular-nums">{r.time}</span>
+                  </div>
+                );
+              })}
             </div>
+            <p className="mt-4 text-sm text-[#6F6A5E]">Walk-ins and appointments are both welcome.</p>
 
             <div className="mt-8">
               <div className="font-display text-[10px] tracking-[0.3em] uppercase text-[#6F6A5E] mb-2">Address</div>
@@ -530,11 +527,12 @@ export default function App() {
             <div className="grid sm:grid-cols-2 gap-6">
               <Field label="Select Barber" htmlFor="barber">
                 <select id="barber" name="barber" value={form.barber} onChange={handleChange} className={selectCls}>
-                  {BARBERS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  <option value={ANY}>{ANY_LABEL}</option>
+                  {BARBERS.map((b) => <option key={b.id} value={b.id}>{b.id}</option>)}
                 </select>
               </Field>
               <Field label="Select Service" htmlFor="layanan">
-                <select id="layanan" name="layanan" value={form.layanan || layananOptions[0]} onChange={handleChange} className={selectCls}>
+                <select id="layanan" name="layanan" value={form.layanan} onChange={handleChange} className={selectCls}>
                   {layananOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
                 </select>
               </Field>
@@ -542,12 +540,14 @@ export default function App() {
 
             <div className="grid sm:grid-cols-2 gap-6">
               <Field label="Date" htmlFor="tanggal">
-                <input id="tanggal" name="tanggal" type="date" required value={form.tanggal} onChange={handleChange}
+                <input id="tanggal" name="tanggal" type="date" required min={shopNow().iso} value={form.tanggal} onChange={handleChange}
                   className={`${inputCls} [color-scheme:light]`} />
               </Field>
               <Field label="Time" htmlFor="jam">
-                <select id="jam" name="jam" value={form.jam} onChange={handleChange} className={selectCls}>
-                  {TIME_SLOTS.map((t) => <option key={t} value={t}>{t}</option>)}
+                <select id="jam" name="jam" required value={jam} onChange={handleChange} className={selectCls}>
+                  {slots.length
+                    ? slots.map((t) => <option key={t} value={t}>{t}</option>)
+                    : <option value="">Fully past for today, pick another date</option>}
                 </select>
               </Field>
             </div>
@@ -556,7 +556,7 @@ export default function App() {
               ( Send via WhatsApp → )
             </button>
             <p className="text-[11px] text-[#9A9486] text-center tracking-wide">
-              By submitting, you'll be redirected to WhatsApp to confirm your booking.
+              This opens a WhatsApp chat with our appointment line, {WA_DISPLAY}.
             </p>
           </Reveal>
         </div>
@@ -580,7 +580,10 @@ export default function App() {
                 <svg viewBox="0 0 24 24" className="w-3.5 h-3.5 fill-current"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
                 View on Google Maps
               </a>
-              <a href="https://www.instagram.com/barclay.barbeiro/" target="_blank" rel="noreferrer" className="ulink w-fit">
+              <a href={`https://wa.me/${WA_NUMBER}`} target="_blank" rel="noreferrer" className="ulink w-fit">
+                WhatsApp · {WA_DISPLAY}
+              </a>
+              <a href={IG_URL} target="_blank" rel="noreferrer" className="ulink w-fit">
                 Instagram · @barclay.barbeiro
               </a>
               <a href="#visit" onClick={scrollTo("visit")} className="ulink w-fit">Hours &amp; Location</a>
@@ -593,7 +596,7 @@ export default function App() {
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mt-8 text-[10px] tracking-[0.25em] uppercase text-[#9A9486]">
-            <span>© 2025 Barclay de Barbeiro Barber & Shop</span>
+            <span>© {new Date().getFullYear()} Barclay de Barbeiro Barber & Shop</span>
             <span>All Rights Reserved</span>
           </div>
         </div>
@@ -638,6 +641,37 @@ function Field({ label, htmlFor, children }) {
       {children}
     </label>
   );
+}
+
+/* Avatars look at the pointer; on touch screens they glance around on their own */
+function useAvatarEyes(rootRef) {
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const avatars = [...rootRef.current.querySelectorAll("[data-av]")];
+    const look = (el, x, y) => { el.style.setProperty("--ex", x.toFixed(2)); el.style.setProperty("--ey", y.toFixed(2)); };
+    if (!window.matchMedia("(pointer:fine)").matches) {
+      const spots = [[0, 0], [4, 1], [0, 0], [-4, 1], [0, -2]];
+      let n = 0;
+      const t = setInterval(() => { n++; avatars.forEach((el, i) => look(el, ...spots[(n + i) % spots.length])); }, 1800);
+      return () => clearInterval(t);
+    }
+    let raf = 0;
+    const move = (e) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const boxes = avatars.map((el) => el.getBoundingClientRect());
+        boxes.forEach((r, i) => {
+          if (r.bottom < 0 || r.top > innerHeight) return;
+          const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.43);
+          const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 160) * 5.5;
+          look(avatars[i], (dx / d) * k, (dy / d) * k);
+        });
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("pointermove", move); };
+  }, [rootRef]);
 }
 
 /* Custom cursor with contextual label (desktop, fine-pointer only) */
@@ -816,14 +850,20 @@ function Filmstrip() {
   const ref = useDragScroll();
   return (
     <div ref={ref} data-cursor="Drag" className="filmstrip flex gap-3 lg:gap-4 overflow-x-auto pb-2 select-none">
-      {GALLERY.map((src, i) => (
-        <div key={i} className="group relative shrink-0 w-[240px] sm:w-[290px] aspect-[3/4] overflow-hidden border border-[#1A1714]/15 bg-[#E9E3D4]">
-          <img src={src} alt={`Haircut by Barclay de Barbeiro #${i + 1}`} loading="lazy" draggable="false"
-            onError={(e) => { e.currentTarget.style.display = "none"; }}
-            className="w-full h-full object-cover grayscale pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105" />
-          <span className="absolute bottom-2 left-2 font-display text-[10px] tracking-[0.25em] uppercase text-[#F3EEE3] mix-blend-difference">/{String(i + 1).padStart(2, "0")}</span>
-        </div>
+      {GALLERY.map((g, i) => (
+        <figure key={g.src} className={`group relative shrink-0 h-[320px] sm:h-[390px] overflow-hidden border border-[#1A1714]/15 bg-[#E9E3D4] ${g.wide ? "aspect-[1200/712]" : "w-[240px] sm:w-[292px]"}`}>
+          <img src={g.src} alt={g.alt} loading="lazy" draggable="false"
+            className="w-full h-full object-cover pointer-events-none transition-transform duration-700 ease-out group-hover:scale-105" />
+          <figcaption className="absolute bottom-0 left-0 bg-[#F3EEE3] px-3 py-1.5 font-display text-xs font-medium">
+            {String(i + 1).padStart(2, "0")} <span className="serif text-sm ml-1">{g.caption}</span>
+          </figcaption>
+        </figure>
       ))}
+      <a href={IG_URL} target="_blank" rel="noreferrer" draggable="false"
+        className="shrink-0 w-[240px] sm:w-[292px] h-[320px] sm:h-[390px] bg-[#1A1714] text-[#F3EEE3] p-6 flex flex-col justify-between">
+        <span className="serif text-4xl leading-none">More cuts on Instagram</span>
+        <span className="font-display text-sm">@barclay.barbeiro →</span>
+      </a>
     </div>
   );
 }
